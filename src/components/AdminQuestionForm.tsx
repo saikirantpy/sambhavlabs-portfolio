@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { api } from "../lib/api";
-import type { Difficulty, QuestionType } from "../types/quiz";
+import type { Difficulty, Question, QuestionType } from "../types/quiz";
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
@@ -27,6 +27,39 @@ export const AdminQuestionForm: React.FC = () => {
   const [explanation, setExplanation] = useState("");
   const [isFree, setIsFree] = useState(true);
   const [status, setStatus] = useState("");
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [listLoading, setListLoading] = useState(false);
+
+  const loadQuestions = async () => {
+    setListLoading(true);
+    try {
+      const items = await api.listQuestions();
+      setQuestions(items);
+    } catch {
+      // ignore silently on initial load
+    } finally {
+      setListLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadQuestions();
+  }, []);
+
+  const handleDelete = async (id: number) => {
+    if (!adminKey.trim()) {
+      setStatus("Error: Enter your Admin API Key above first to delete.");
+      return;
+    }
+    if (!window.confirm(`Delete question #${id}?`)) return;
+    try {
+      await api.deleteQuestion(adminKey.trim(), id);
+      setQuestions((prev) => prev.filter((q) => q.id !== id));
+      setStatus(`Deleted question #${id}.`);
+    } catch (err) {
+      setStatus(`Error: ${(err as Error).message}`);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +91,7 @@ export const AdminQuestionForm: React.FC = () => {
       setStarterCode("");
       setSolutionCode("");
       setExplanation("");
+      loadQuestions();
     } catch (err) {
       setStatus(`Error: ${(err as Error).message}`);
     }
@@ -280,6 +314,93 @@ export const AdminQuestionForm: React.FC = () => {
           )}
         </div>
       </form>
+
+      <div
+        style={{
+          marginTop: "32px",
+          paddingTop: "24px",
+          borderTop: "1px solid rgba(23,28,30,0.1)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "14px",
+          }}
+        >
+          <h3
+            className="font-display"
+            style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#171c1e" }}
+          >
+            Manage Questions ({questions.length})
+          </h3>
+          <button type="button" onClick={loadQuestions} className="btn-secondary">
+            {listLoading ? "Refreshing..." : "Refresh"}
+          </button>
+        </div>
+
+        {questions.length === 0 ? (
+          <p className="font-mono-tech" style={{ fontSize: "12px", color: "#526065" }}>
+            No questions found in D1.
+          </p>
+        ) : (
+          <div style={{ display: "grid", gap: "10px" }}>
+            {questions.map((q) => (
+              <div
+                key={q.id}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: "12px",
+                  padding: "12px 14px",
+                  borderRadius: "10px",
+                  border: "1px solid rgba(23,28,30,0.12)",
+                  background: "#f7f9f9",
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontWeight: 600,
+                      fontSize: "14px",
+                      color: "#171c1e",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    #{q.id} · {q.title}
+                  </div>
+                  <div
+                    className="font-mono-tech"
+                    style={{ fontSize: "11px", color: "#526065" }}
+                  >
+                    {q.category} · {q.type.toUpperCase()} · {q.difficulty} ·{" "}
+                    {q.is_free ? "Free" : "Pro"}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(q.id)}
+                  style={{
+                    padding: "6px 12px",
+                    fontSize: "12px",
+                    borderRadius: "8px",
+                    border: "1px solid #fecaca",
+                    background: "#fef2f2",
+                    color: "#b91c1c",
+                    cursor: "pointer",
+                    flexShrink: 0,
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 };
