@@ -587,7 +587,7 @@ const PracticePage: React.FC = () => {
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px", marginBottom: "24px" }}>
         <div>
           <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em", color: "#0f766e", fontWeight: 600 }}>
-            SambhavLabs Practice Lab
+            SamBhavLabs Practice Lab
           </span>
           <h1 className="font-display" style={{ margin: "4px 0 0 0", fontSize: "28px", fontWeight: 800, color: "#171c1e" }}>
             Quiz Arena &amp; Mock Interviews
@@ -741,7 +741,7 @@ export function App() {
               SB
             </span>
             <span className="font-display" style={{ fontWeight: 700, fontSize: "18px", color: "#171c1e" }}>
-              SambhavLabs
+              SamBhavLabs
             </span>
           </Link>
 

@@ -1,4 +1,4 @@
-# SambhavLabs Portfolio
+# SamBhavLabs Portfolio
 
 Personal portfolio and case-study hub for **Saikiran Thummanapally** (Senior DevOps & Platform Engineer), built with React, TypeScript, Vite, React Router, Framer Motion, and plain CSS variables.
 

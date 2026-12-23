@@ -23,7 +23,7 @@ export interface Project {
 export const PROFILE = {
   brand: {
     mark: "SB",
-    name: "SambhavLabs",
+    name: "SamBhavLabs",
     personName: "Saikiran Thummanapally",
     role: "Senior DevOps & Platform Engineer",
     yearsExperience: "~7 yrs",
