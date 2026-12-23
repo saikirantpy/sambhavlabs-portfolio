@@ -417,6 +417,17 @@ const HeaderNav: React.FC = () => {
   const isContact = pathname === "/" && hash === "#contact";
   const isPortfolio = pathname === "/" && !isProjects && !isContact;
 
+  useEffect(() => {
+    if (pathname === "/" && hash) {
+      const el = document.getElementById(hash.slice(1));
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+    } else if (pathname === "/" && !hash) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [pathname, hash]);
+
   return (
     <nav
       className="font-mono-tech"
