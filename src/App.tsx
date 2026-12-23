@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
 import { QuizArena } from "./components/QuizArena";
 import { MockInterviewRunner } from "./components/MockInterviewRunner";
 import { AdminQuestionForm } from "./components/AdminQuestionForm";
@@ -474,7 +474,7 @@ export function App() {
                 justifyContent: "center",
               }}
             >
-              SL
+              SB
             </span>
             <span className="font-display" style={{ fontWeight: 700, fontSize: "18px", color: "#171c1e" }}>
               SambhavLabs
@@ -482,8 +482,23 @@ export function App() {
           </Link>
 
           <nav className="font-mono-tech" style={{ display: "flex", alignItems: "center", gap: "18px", fontSize: "12px", color: "#526065" }}>
-            <Link to="/">Portfolio</Link>
-            <Link to="/practice" style={{ color: "#0f766e", fontWeight: 600 }}>Practice</Link>
+            <NavLink
+              to="/"
+              end
+              style={({ isActive }) =>
+                isActive ? { color: "#0f766e", fontWeight: 600 } : undefined
+              }
+            >
+              Portfolio
+            </NavLink>
+            <NavLink
+              to="/practice"
+              style={({ isActive }) =>
+                isActive ? { color: "#0f766e", fontWeight: 600 } : undefined
+              }
+            >
+              Practice
+            </NavLink>
             <a href="/#projects">Projects</a>
             <a href="/#contact">Contact</a>
           </nav>
