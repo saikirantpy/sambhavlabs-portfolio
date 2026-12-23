@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { QuizArena } from "./components/QuizArena";
 import { MockInterviewRunner } from "./components/MockInterviewRunner";
 import { AdminQuestionForm } from "./components/AdminQuestionForm";
@@ -409,6 +409,44 @@ const AdminPage: React.FC = () => (
   </main>
 );
 
+const activeStyle: React.CSSProperties = { color: "#0f766e", fontWeight: 600 };
+
+const HeaderNav: React.FC = () => {
+  const { pathname, hash } = useLocation();
+  const isProjects = pathname === "/" && hash === "#projects";
+  const isContact = pathname === "/" && hash === "#contact";
+  const isPortfolio = pathname === "/" && !isProjects && !isContact;
+
+  return (
+    <nav
+      className="font-mono-tech"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "18px",
+        fontSize: "12px",
+        color: "#526065",
+      }}
+    >
+      <Link to="/" style={isPortfolio ? activeStyle : undefined}>
+        Portfolio
+      </Link>
+      <NavLink
+        to="/practice"
+        style={({ isActive }) => (isActive ? activeStyle : undefined)}
+      >
+        Practice
+      </NavLink>
+      <Link to="/#projects" style={isProjects ? activeStyle : undefined}>
+        Projects
+      </Link>
+      <Link to="/#contact" style={isContact ? activeStyle : undefined}>
+        Contact
+      </Link>
+    </nav>
+  );
+};
+
 export function App() {
   const [isPaused, setIsPaused] = useState(
     () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
@@ -481,27 +519,7 @@ export function App() {
             </span>
           </Link>
 
-          <nav className="font-mono-tech" style={{ display: "flex", alignItems: "center", gap: "18px", fontSize: "12px", color: "#526065" }}>
-            <NavLink
-              to="/"
-              end
-              style={({ isActive }) =>
-                isActive ? { color: "#0f766e", fontWeight: 600 } : undefined
-              }
-            >
-              Portfolio
-            </NavLink>
-            <NavLink
-              to="/practice"
-              style={({ isActive }) =>
-                isActive ? { color: "#0f766e", fontWeight: 600 } : undefined
-              }
-            >
-              Practice
-            </NavLink>
-            <a href="/#projects">Projects</a>
-            <a href="/#contact">Contact</a>
-          </nav>
+          <HeaderNav />
 
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <button
