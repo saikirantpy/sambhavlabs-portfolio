@@ -1,264 +1,543 @@
-import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowRight, ArrowLeft, Mail, Github, Linkedin, Phone, Calendar, FileText } from 'lucide-react';
-import { PROFILE } from './content/profile';
-import { PocEmbed } from './components/PocEmbed';
+import React, { useEffect, useState } from "react";
+import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import { QuizArena } from "./components/QuizArena";
+import { MockInterviewRunner } from "./components/MockInterviewRunner";
+import { AdminQuestionForm } from "./components/AdminQuestionForm";
 
-function Navbar() {
-  return (
-    <nav className="nav">
-      <div className="container nav-inner">
-        <Link to="/" className="brand">
-          <span className="brand-mark">{PROFILE.brand.mark}</span>
-          <span>{PROFILE.brand.name}</span>
-        </Link>
-        <div className="nav-links">
-          <a href="/#projects" className="hide-sm">Projects</a>
-          <a href="/#experience" className="hide-sm">Experience</a>
-          <a href="/#skills" className="hide-sm">Skills</a>
-          <a href={PROFILE.contact.resumeUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
-            <FileText size={14} /> Resume
-          </a>
+const HomePage: React.FC = () => (
+  <>
+    {/* 1. Top Sky Parallax Layer: AWS, Azure, GCP */}
+    <div
+      style={{
+        position: "relative",
+        zIndex: 10,
+        width: "100%",
+        height: "64px",
+        overflow: "hidden",
+        userSelect: "none",
+      }}
+      aria-label="Multi-cloud sky parallax"
+    >
+      <div className="cloud-aws tool-item hover-aws tool-tip-wrap tool-tip-below">
+        <span className="tool-tip">AWS · EKS / IAM / DynamoDB</span>
+        <svg width="44" height="28" viewBox="0 0 48 30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 20h24a6 6 0 0 0 1-11.9 9 9 0 0 0-17.2-2A6.5 6.5 0 0 0 12 20z" />
+          <path d="M14 24c6 3 14 3 20 0" />
+        </svg>
+      </div>
+
+      <div className="cloud-azure tool-item hover-azure tool-tip-wrap tool-tip-below">
+        <span className="tool-tip">Azure · Container Apps / Cosmos DB</span>
+        <svg width="44" height="28" viewBox="0 0 48 30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M11 21h25a5.5 5.5 0 0 0 .8-10.9 8.5 8.5 0 0 0-16-2.4A6 6 0 0 0 11 21z" />
+          <path d="M23 11l-5 8h3.5l2-4 1.5 2.5-3 1.5h6L23 11z" />
+        </svg>
+      </div>
+
+      <div className="cloud-gcp tool-item hover-gcp tool-tip-wrap tool-tip-below">
+        <span className="tool-tip">Google Cloud · GKE / Cloud Run</span>
+        <svg width="44" height="28" viewBox="0 0 48 30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M13 21h22a5.5 5.5 0 0 0 1-10.9 8 8 0 0 0-15.2-2.2A5.8 5.8 0 0 0 13 21z" />
+          <circle cx="24" cy="14" r="2.2" fill="currentColor" stroke="none" />
+        </svg>
+      </div>
+    </div>
+
+    <main className="page-shell">
+      {/* 2. Hero Card */}
+      <section className="card-surface" style={{ position: "relative", overflow: "visible" }}>
+        {/* Rotating Kubernetes Helm */}
+        <div
+          className="tool-item hover-k8s tool-tip-wrap"
+          style={{
+            position: "absolute",
+            top: "-16px",
+            right: "-12px",
+            zIndex: 30,
+            padding: "6px",
+            borderRadius: "999px",
+            background: "#f7f9f9",
+            border: "1px solid rgba(23,28,30,0.15)",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+          }}
+        >
+          <span className="tool-tip">Kubernetes · Orchestrating prod</span>
+          <svg className="k8s-helm-spin" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="16" cy="16" r="8.5" />
+            <circle cx="16" cy="16" r="2.5" fill="currentColor" stroke="none" />
+            <line x1="16" y1="3" x2="16" y2="13.2" />
+            <line x1="16" y1="18.8" x2="16" y2="29" />
+            <line x1="3" y1="16" x2="13.2" y2="16" />
+            <line x1="18.8" y1="16" x2="29" y2="16" />
+            <line x1="6.8" y1="6.8" x2="14" y2="14" />
+            <line x1="18" y1="18" x2="25.2" y2="25.2" />
+            <line x1="25.2" y1="6.8" x2="18" y2="14" />
+            <line x1="14" y1="18" x2="6.8" y2="25.2" />
+          </svg>
+        </div>
+
+        <div style={{ padding: "40px 36px 52px" }}>
+          <div
+            className="font-mono-tech"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              fontSize: "11px",
+              color: "#0f766e",
+              textTransform: "uppercase",
+              letterSpacing: "0.08em",
+              fontWeight: 600,
+              marginBottom: "16px",
+            }}
+          >
+            <span style={{ width: "6px", height: "6px", borderRadius: "999px", background: "#0f766e" }} />
+            sambhavlabs.cloud
+          </div>
+
+          <h1
+            className="font-display"
+            style={{
+              margin: 0,
+              fontSize: "clamp(28px, 4.8vw, 46px)",
+              fontWeight: 800,
+              lineHeight: 1.12,
+              color: "#171c1e",
+              maxWidth: "760px",
+            }}
+          >
+            Building resilient cloud &amp; DevOps systems that stay{" "}
+            <span className="font-serif-italic" style={{ fontWeight: 400, color: "#0f766e", fontSize: "1.14em" }}>
+              boring
+            </span>{" "}
+            in production.
+          </h1>
+
+          <p style={{ marginTop: "16px", fontSize: "15px", color: "#526065", maxWidth: "620px" }}>
+            Saikiran Thummanapally · Cloud &amp; DevOps Engineer specializing in AWS, Azure, Docker, Kubernetes &amp; Terraform.
+          </p>
+
+          <div style={{ marginTop: "28px", display: "flex", flexWrap: "wrap", gap: "12px" }}>
+            <Link to="/practice" className="btn-primary">
+              Start Practice Lab →
+            </Link>
+            <a href="#projects" className="btn-secondary">
+              View Case Studies
+            </a>
+            <a href="/Saikiran_Thummanapally.pdf" target="_blank" rel="noreferrer" className="btn-secondary">
+              Resume PDF
+            </a>
+          </div>
+        </div>
+
+        {/* Swimming Docker Whale */}
+        <div
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: "40px",
+            overflow: "hidden",
+            borderBottomLeftRadius: "16px",
+            borderBottomRightRadius: "16px",
+          }}
+        >
+          <div className="docker-border-runner tool-item hover-docker tool-tip-wrap" style={{ display: "flex", alignItems: "flex-end", gap: "2px" }}>
+            <span className="tool-tip">Docker · Shipping containers</span>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style={{ marginRight: "-4px", marginBottom: "4px" }}>
+              <circle className="ripple-1" cx="15" cy="14" r="1.8" stroke="currentColor" strokeWidth="1.2" />
+              <circle className="ripple-2" cx="12" cy="10" r="1.3" stroke="currentColor" strokeWidth="1.2" />
+            </svg>
+            <div className="docker-bob-inner">
+              <svg width="54" height="30" viewBox="0 0 68 40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                <rect x="14" y="9" width="8" height="7" rx="1" fill="currentColor" fillOpacity="0.18" />
+                <rect x="24" y="9" width="8" height="7" rx="1" fill="currentColor" fillOpacity="0.18" />
+                <rect x="34" y="9" width="8" height="7" rx="1" fill="currentColor" fillOpacity="0.18" />
+                <path d="M10 18 H46 C50 18 54 21 55 24 C57 24 60 22 62 19 C62.5 23 60.5 28 55 29 C52 34 44 36 32 36 C19 36 10 29 10 18 Z" fill="currentColor" fillOpacity="0.12" />
+                <circle cx="45" cy="25" r="1.4" fill="currentColor" stroke="none" />
+                <path d="M10 20 C6 19 3 16 2 13 C5 13 8 15 10 18" fill="currentColor" fillOpacity="0.2" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Section Divider 1: CI/CD & GitOps */}
+      <div style={{ margin: "44px 0", display: "flex", alignItems: "center", gap: "12px" }}>
+        <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(82,96,101,0.85)", flexShrink: 0 }}>
+          CI/CD &amp; GitOps
+        </span>
+        <div className="tool-item hover-git tool-tip-wrap" style={{ flexShrink: 0 }}>
+          <span className="tool-tip">Git &amp; GitHub · Branch &amp; Merge</span>
+          <svg width="56" height="20" viewBox="0 0 60 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+            <line x1="2" y1="14" x2="58" y2="14" />
+            <path className="flow-dash" d="M12 14 C18 14 20 5 28 5 H38 C44 5 46 14 52 14" />
+            <circle cx="12" cy="14" r="2.2" fill="currentColor" />
+            <circle cx="33" cy="5" r="2" fill="#f7f9f9" />
+            <circle cx="52" cy="14" r="2.2" fill="currentColor" />
+          </svg>
+        </div>
+        <div style={{ position: "relative", flex: 1, height: "28px", display: "flex", alignItems: "center", overflow: "hidden" }}>
+          <div style={{ width: "100%", borderBottom: "1px dashed rgba(23,28,30,0.2)" }} />
+          <div className="cicd-dot-1 tool-item hover-gha tool-tip-wrap font-mono-tech" style={{ position: "absolute", fontSize: "9px", padding: "2px 8px", borderRadius: "999px", background: "#fff", border: "1px solid rgba(23,28,30,0.15)" }}>
+            <span className="tool-tip">GitHub Actions</span> GHA
+          </div>
+          <div className="cicd-dot-2 tool-item hover-gitlab tool-tip-wrap font-mono-tech" style={{ position: "absolute", fontSize: "9px", padding: "2px 8px", borderRadius: "999px", background: "#fff", border: "1px solid rgba(23,28,30,0.15)" }}>
+            <span className="tool-tip">GitLab CI/CD</span> GL
+          </div>
+          <div className="cicd-dot-3 tool-item hover-jenkins tool-tip-wrap font-mono-tech" style={{ position: "absolute", fontSize: "9px", padding: "2px 8px", borderRadius: "999px", background: "#fff", border: "1px solid rgba(23,28,30,0.15)" }}>
+            <span className="tool-tip">Jenkins</span> JK
+          </div>
+          <div className="cicd-dot-4 tool-item hover-argo tool-tip-wrap font-mono-tech" style={{ position: "absolute", fontSize: "9px", padding: "2px 8px", borderRadius: "999px", background: "#fff", border: "1px solid rgba(23,28,30,0.15)" }}>
+            <span className="tool-tip">Argo CD</span> ARGO
+          </div>
+          <div className="cicd-dot-5 tool-item hover-octopus tool-tip-wrap font-mono-tech" style={{ position: "absolute", fontSize: "9px", padding: "2px 8px", borderRadius: "999px", background: "#fff", border: "1px solid rgba(23,28,30,0.15)" }}>
+            <span className="tool-tip">Octopus Deploy</span> OCT
+          </div>
         </div>
       </div>
-    </nav>
-  );
-}
 
-function HomePage() {
-  return (
-    <main>
-      <header className="hero">
-        <svg className="hero-bg-svg" viewBox="0 0 1200 500" fill="none" aria-hidden="true">
-          <path
-            className="signal-path signal-teal"
-            d="M-50 380 Q 300 180 620 260 T 1250 120"
-            stroke="#0F5C66"
-            strokeWidth="1.5"
-            strokeDasharray="8 8"
-          />
-          <path
-            className="signal-path signal-copper"
-            d="M-50 220 Q 420 420 780 180 T 1250 340"
-            stroke="#B85D3B"
-            strokeWidth="1.2"
-            strokeDasharray="6 8"
-          />
-          <circle cx="620" cy="260" r="5" fill="#0F5C66" opacity="0.65" />
-          <circle cx="780" cy="180" r="4.5" fill="#B85D3B" opacity="0.65" />
-          <circle cx="300" cy="270" r="4" fill="#0F5C66" opacity="0.5" />
-        </svg>
-        <div className="container hero-content">
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-            <div className="hero-kicker"><span className="dot" /> {PROFILE.brand.availability}</div>
-            <h1 className="hero-brand">{PROFILE.brand.name}</h1>
-            <div className="hero-role">{PROFILE.brand.personName} · {PROFILE.brand.role} ({PROFILE.brand.yearsExperience})</div>
-            <p className="hero-tagline">“{PROFILE.brand.tagline}”</p>
-            <p className="hero-summary">{PROFILE.brand.summary}</p>
-            <div className="hero-cta">
-              <a href="#projects" className="btn btn-primary">Explore Case Studies <ArrowRight size={15} /></a>
-              <a href="#contact" className="btn btn-outline">Get in Touch</a>
+      {/* 4. Featured Case Studies Header + IaC Icons */}
+      <div id="projects" style={{ marginBottom: "24px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px", borderBottom: "1px solid rgba(23,28,30,0.12)", paddingBottom: "12px", scrollMarginTop: "88px" }}>
+        <h2 className="font-display" style={{ margin: 0, fontSize: "24px", fontWeight: 700, color: "#171c1e" }}>
+          Featured Case Studies
+        </h2>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
+          <div className="tool-item hover-tf tool-tip-wrap font-mono-tech" style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "10px" }}>
+            <span className="tool-tip">Terraform · 0 to destroy</span>
+            <svg width="20" height="20" viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+              <path className="tf-top" d="M18 5L27 10L18 15L9 10L18 5Z" fill="currentColor" fillOpacity="0.2" />
+              <path className="tf-left" d="M8.5 11.8L17.2 16.8V27.2L8.5 22.2V11.8Z" fill="currentColor" fillOpacity="0.12" />
+              <path className="tf-right" d="M27.5 11.8L18.8 16.8V27.2L27.5 22.2V11.8Z" fill="currentColor" fillOpacity="0.28" />
+            </svg>
+            Terraform
+          </div>
+          <div className="tool-item hover-ansible tool-tip-wrap font-mono-tech" style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "10px" }}>
+            <span className="tool-tip">Ansible · Agentless SSH</span>
+            <svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <circle className="ansible-ring-1" cx="14" cy="14" r="5" />
+              <circle className="ansible-ring-2" cx="14" cy="14" r="5" />
+              <circle cx="14" cy="14" r="3" fill="currentColor" stroke="none" />
+            </svg>
+            Ansible
+          </div>
+          <div className="tool-item hover-helm tool-tip-wrap font-mono-tech" style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "10px" }}>
+            <span className="tool-tip">Helm · Chart releases</span>
+            <div className="helm-glide" style={{ display: "flex" }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+                <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+              </svg>
             </div>
-          </motion.div>
+            Helm
+          </div>
+        </div>
+      </div>
+
+      {/* 5. Case Studies Grid */}
+      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "20px" }}>
+        <article className="card-surface" style={{ padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "18px" }}>
+          <div>
+            <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.06em", color: "#0f766e", fontWeight: 600 }}>
+              Multi-Cloud · Migration
+            </span>
+            <h3 className="font-display" style={{ margin: "8px 0 0 0", fontSize: "18px", fontWeight: 700, color: "#171c1e" }}>
+              AWS-to-Azure Migration POC
+            </h3>
+            <p style={{ marginTop: "10px", fontSize: "14px", color: "#526065" }}>
+              7-container stack migrated from EC2 + DynamoDB (<code>OrdersTable</code>) via <code>migrate_data.py</code> to Azure Cosmos DB &amp; Container Apps.
+            </p>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", borderTop: "1px solid rgba(23,28,30,0.1)", paddingTop: "14px" }}>
+            <a href="https://aws.sambhavlabs.cloud" target="_blank" rel="noreferrer" className="tool-item hover-dynamo font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
+              AWS Lab ↗
+            </a>
+            <a href="https://azure.sambhavlabs.cloud" target="_blank" rel="noreferrer" className="tool-item hover-azure font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
+              Azure POC ↗
+            </a>
+            <span className="tool-item hover-vault font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
+              Vault
+            </span>
+            <span className="tool-item hover-trivy font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
+              Trivy
+            </span>
+          </div>
+        </article>
+
+        <article className="card-surface" style={{ padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "18px" }}>
+          <div>
+            <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.06em", color: "#0f766e", fontWeight: 600 }}>
+              FinOps · Infrastructure
+            </span>
+            <h3 className="font-display" style={{ margin: "8px 0 0 0", fontSize: "18px", fontWeight: 700, color: "#171c1e" }}>
+              Cloud Cost Optimization &amp; VPS
+            </h3>
+            <p style={{ marginTop: "10px", fontSize: "14px", color: "#526065" }}>
+              Re-architected workloads from AWS EC2 onto Hostinger KVM with Docker &amp; Caddy reverse proxy, cutting recurring cloud spend cleanly.
+            </p>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", borderTop: "1px solid rgba(23,28,30,0.1)", paddingTop: "14px" }}>
+            <span className="tool-item hover-pg font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
+              PostgreSQL
+            </span>
+            <span className="tool-item hover-redis font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
+              Redis
+            </span>
+            <span className="tool-item hover-sonar font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
+              SonarQube
+            </span>
+          </div>
+        </article>
+
+        <article className="card-surface" style={{ padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "18px" }}>
+          <div>
+            <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.06em", color: "#0f766e", fontWeight: 600 }}>
+              Kubernetes · Release Eng
+            </span>
+            <h3 className="font-display" style={{ margin: "8px 0 0 0", fontSize: "18px", fontWeight: 700, color: "#171c1e" }}>
+              Flux Ops Telecom Automation
+            </h3>
+            <p style={{ marginTop: "10px", fontSize: "14px", color: "#526065" }}>
+              Automated telecom release validation, policy-as-code guardrails, and GitOps reconciliation across multi-environment clusters.
+            </p>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", borderTop: "1px solid rgba(23,28,30,0.1)", paddingTop: "14px" }}>
+            <span className="tool-item hover-kyverno font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
+              Kyverno / OPA
+            </span>
+            <span className="tool-item hover-wiz font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
+              Wiz / Prisma
+            </span>
+          </div>
+        </article>
+      </section>
+
+      {/* 6. Networking & Observability Dividers */}
+      <div style={{ margin: "48px 0", padding: "12px 0", borderTop: "1px dashed rgba(23,28,30,0.15)", borderBottom: "1px dashed rgba(23,28,30,0.15)", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
+        <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(82,96,101,0.85)" }}>
+          Networking &amp; Observability
+        </span>
+        <div className="font-mono-tech" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px", fontSize: "10px" }}>
+          <span className="tool-item hover-nginx">Nginx</span>
+          <span className="tool-item hover-caddy">Caddy</span>
+          <span className="tool-item hover-traefik">Traefik</span>
+          <span className="tool-item hover-istio">Istio / Linkerd</span>
+          <span className="tool-item hover-prom">Prometheus</span>
+          <span className="tool-item hover-grafana">Grafana</span>
+          <span className="tool-item hover-otel">OTel</span>
+          <span className="tool-item hover-loki">Loki</span>
+          <span className="tool-item hover-pd" style={{ color: "#06ac38" }}>● 0 alerts</span>
+        </div>
+      </div>
+
+      {/* 7. Contact / Footer */}
+      <footer id="contact" className="card-surface" style={{ padding: "32px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "20px", scrollMarginTop: "88px" }}>
+        <div>
+          <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em", color: "#0f766e", fontWeight: 600 }}>
+            Available for work
+          </span>
+          <h2 className="font-display" style={{ margin: "4px 0 0 0", fontSize: "22px", fontWeight: 700, color: "#171c1e" }}>
+            Let&apos;s build boring, reliable infrastructure.
+          </h2>
+          <p style={{ margin: "6px 0 0 0", fontSize: "14px", color: "#526065" }}>
+            Open to full-time Cloud/DevOps roles and freelance consulting engagements.
+          </p>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+          <a href="/Saikiran_Thummanapally.pdf" target="_blank" rel="noreferrer" className="btn-primary">
+            Resume PDF
+          </a>
+          <a href="mailto:hello@sambhavlabs.cloud" className="btn-secondary">
+            Email
+          </a>
+          <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="btn-secondary">
+            LinkedIn
+          </a>
+          <a href="https://github.com" target="_blank" rel="noreferrer" className="btn-secondary">
+            GitHub
+          </a>
+        </div>
+      </footer>
+    </main>
+  </>
+);
+
+const PracticePage: React.FC = () => {
+  const [tab, setTab] = useState<"quiz" | "mock">("quiz");
+
+  return (
+    <main className="page-shell" style={{ paddingTop: "36px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px", marginBottom: "24px" }}>
+        <div>
+          <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em", color: "#0f766e", fontWeight: 600 }}>
+            SambhavLabs Practice Lab
+          </span>
+          <h1 className="font-display" style={{ margin: "4px 0 0 0", fontSize: "28px", fontWeight: 800, color: "#171c1e" }}>
+            Quiz Arena &amp; Mock Interviews
+          </h1>
+        </div>
+
+        <div style={{ display: "flex", gap: "8px" }}>
+          <button
+            type="button"
+            onClick={() => setTab("quiz")}
+            className={tab === "quiz" ? "btn-primary" : "btn-secondary"}
+          >
+            Quiz Arena
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("mock")}
+            className={tab === "mock" ? "btn-primary" : "btn-secondary"}
+          >
+            Mock Interviews
+          </button>
+        </div>
+      </div>
+
+      {tab === "quiz" ? <QuizArena /> : <MockInterviewRunner />}
+    </main>
+  );
+};
+
+const AdminPage: React.FC = () => (
+  <main className="page-shell" style={{ paddingTop: "36px" }}>
+    <AdminQuestionForm />
+  </main>
+);
+
+export function App() {
+  const [isPaused, setIsPaused] = useState(
+    () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
+  );
+  const [argoText, setArgoText] = useState("prod: healthy");
+  const [showToast, setShowToast] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.toggle("motion-paused", isPaused);
+  }, [isPaused]);
+
+  const handleArgoClick = () => {
+    if (argoText === "syncing...") return;
+    setArgoText("syncing...");
+    window.setTimeout(() => {
+      setArgoText("synced ✓");
+      setShowToast(true);
+      window.setTimeout(() => {
+        setShowToast(false);
+        setArgoText("prod: healthy");
+      }, 1900);
+    }, 550);
+  };
+
+  return (
+    <BrowserRouter>
+      {/* Sticky Top Navbar */}
+      <header
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 40,
+          borderBottom: "1px solid rgba(23,28,30,0.1)",
+          background: "rgba(247,249,249,0.88)",
+          backdropFilter: "blur(10px)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1024px",
+            margin: "0 auto",
+            padding: "0 20px",
+            height: "64px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+          }}
+        >
+          <Link to="/" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <span
+              className="font-mono-tech"
+              style={{
+                width: "32px",
+                height: "32px",
+                borderRadius: "8px",
+                background: "#171c1e",
+                color: "#f7f9f9",
+                fontSize: "12px",
+                fontWeight: 600,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              SL
+            </span>
+            <span className="font-display" style={{ fontWeight: 700, fontSize: "18px", color: "#171c1e" }}>
+              SambhavLabs
+            </span>
+          </Link>
+
+          <nav className="font-mono-tech" style={{ display: "flex", alignItems: "center", gap: "18px", fontSize: "12px", color: "#526065" }}>
+            <Link to="/">Portfolio</Link>
+            <Link to="/practice" style={{ color: "#0f766e", fontWeight: 600 }}>Practice</Link>
+            <a href="/#projects">Projects</a>
+            <a href="/#contact">Contact</a>
+          </nav>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <button
+              type="button"
+              onClick={() => setIsPaused((p) => !p)}
+              className="font-mono-tech"
+              style={{
+                fontSize: "11px",
+                padding: "6px 12px",
+                borderRadius: "999px",
+                border: "1px solid rgba(23,28,30,0.15)",
+                background: "rgba(255,255,255,0.85)",
+                color: "#171c1e",
+                cursor: "pointer",
+              }}
+            >
+              {isPaused ? "Resume" : "Pause All"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleArgoClick}
+              className="font-mono-tech"
+              style={{
+                fontSize: "11px",
+                padding: "6px 12px",
+                borderRadius: "999px",
+                border: "1px solid rgba(15,118,110,0.3)",
+                background: "rgba(255,255,255,0.9)",
+                color: "#0f766e",
+                cursor: "pointer",
+              }}
+            >
+              {argoText}
+            </button>
+          </div>
         </div>
       </header>
 
-      <div className="metrics-strip">
-        {PROFILE.socialProof.map((m, idx) => (
-          <motion.div
-            key={m.label}
-            className="metric-cell"
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: idx * 0.06, duration: 0.35 }}
-          >
-            <div className="metric-val">{m.value}</div>
-            <div className="metric-lbl">{m.label}</div>
-          </motion.div>
-        ))}
-      </div>
-
-      <section id="about">
-        <div className="container grid-2">
-          <div>
-            <div className="section-label">About</div>
-            <h2 className="section-title">{PROFILE.about.headline}</h2>
-            {PROFILE.about.body.map((p, i) => (
-              <p key={i} style={{ color: 'var(--ink-muted)', marginBottom: 14, fontSize: '0.94rem' }}>{p}</p>
-            ))}
-          </div>
-          <div>
-            <div className="section-label">Core Focus</div>
-            <ul style={{ listStyle: 'none', marginTop: 16 }}>
-              {PROFILE.about.focus.map((item) => (
-                <li key={item} style={{ padding: '12px 0', borderBottom: '1px solid var(--border)', fontSize: '0.9rem' }}>
-                  → {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section id="projects">
-        <div className="container">
-          <div className="section-label">Selected Work</div>
-          <h2 className="section-title">Production Case Studies</h2>
-          {PROFILE.projects.map((p) => (
-            <Link key={p.slug} to={`/projects/${p.slug}`} className="project-row">
-              <div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--copper)', marginBottom: 4 }}>
-                  {p.category} · {p.year}
-                </div>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem', marginBottom: 6 }}>{p.title}</h3>
-                <p style={{ color: 'var(--ink-muted)', fontSize: '0.88rem', marginBottom: 10 }}>{p.tagline}</p>
-                <div>{p.stack.map((t) => <span key={t} className="tag">{t}</span>)}</div>
-              </div>
-              <span className="btn btn-outline">View <ArrowRight size={14} /></span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section id="experience">
-        <div className="container">
-          <div className="section-label">Career</div>
-          <h2 className="section-title">Experience Timeline</h2>
-          {PROFILE.experience.map((job) => (
-            <div key={job.company} className="timeline-item">
-              <div style={{ fontSize: '0.78rem', color: 'var(--copper)' }}>{job.period} · {job.location}</div>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem' }}>{job.role} — {job.company}</h3>
-              <ul style={{ marginTop: 8, paddingLeft: 18, color: 'var(--ink-muted)', fontSize: '0.88rem' }}>
-                {job.highlights.map((h) => <li key={h} style={{ marginBottom: 4 }}>{h}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="skills">
-        <div className="container">
-          <div className="section-label">Toolchain</div>
-          <h2 className="section-title">Skills & Education</h2>
-          <div className="grid-2" style={{ marginBottom: 32 }}>
-            {Object.entries(PROFILE.skills).map(([group, items]) => (
-              <div key={group}>
-                <strong style={{ textTransform: 'uppercase', fontSize: '0.78rem', color: 'var(--teal)' }}>{group}</strong>
-                <div style={{ marginTop: 6 }}>{items.map((i) => <span key={i} className="tag">{i}</span>)}</div>
-              </div>
-            ))}
-          </div>
-          <div>
-            {PROFILE.certifications.map((c) => <span key={c} className="tag" style={{ borderColor: 'var(--teal)' }}>{c}</span>)}
-          </div>
-        </div>
-      </section>
-
-      <section id="contact">
-        <div className="container grid-2">
-          <div>
-            <div className="section-label">Contact</div>
-            <h2 className="section-title">Let’s build reliable systems.</h2>
-            <p style={{ color: 'var(--ink-muted)', fontSize: '0.9rem', marginBottom: 20 }}>{PROFILE.brand.location}</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: '0.9rem' }}>
-              <a href={`mailto:${PROFILE.contact.email}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Mail size={15} /> {PROFILE.contact.email}</a>
-              <a href={`tel:${PROFILE.contact.phone}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Phone size={15} /> {PROFILE.contact.phone}</a>
-              <a href={PROFILE.contact.github} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Github size={15} /> github.com/saikirantpy</a>
-              <a href={PROFILE.contact.linkedin} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Linkedin size={15} /> LinkedIn</a>
-              <a href={PROFILE.contact.calendar} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Calendar size={15} /> Book a call</a>
-            </div>
-          </div>
-          <form action={`mailto:${PROFILE.contact.email}`} method="post" encType="text/plain">
-            <input className="input" name="name" placeholder="Your name" required />
-            <input className="input" type="email" name="email" placeholder="Your email" required />
-            <textarea className="input" name="message" rows={4} placeholder="Role, freelance project, or inquiry details..." required />
-            <button type="submit" className="btn btn-primary">Send Message</button>
-          </form>
-        </div>
-      </section>
-    </main>
-  );
-}
-
-function ProjectDetailPage() {
-  const { slug } = useParams();
-  const project = PROFILE.projects.find((p) => p.slug === slug);
-
-  if (!project) {
-    return (
-      <div className="container" style={{ padding: '80px 24px' }}>
-        <h2>Project not found</h2>
-        <Link to="/" className="btn btn-outline" style={{ marginTop: 16 }}>Back home</Link>
-      </div>
-    );
-  }
-
-  return (
-    <main>
-      <div style={{ background: project.coverGradient, color: '#fff', padding: '64px 0' }}>
-        <div className="container">
-          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.85rem', marginBottom: 24, opacity: 0.9 }}>
-            <ArrowLeft size={14} /> Back to portfolio
-          </Link>
-          <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.85 }}>
-            {project.category} · {project.year}
-          </div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2.2rem, 5vw, 3.6rem)', margin: '8px 0 12px' }}>
-            {project.title}
-          </h1>
-          <p style={{ maxWidth: 640, fontSize: '1rem', opacity: 0.92 }}>{project.tagline}</p>
-        </div>
-      </div>
-
-      <div className="metrics-strip">
-        {project.metrics.map((m) => (
-          <div key={m.label} className="metric-cell">
-            <div className="metric-val">{m.value}</div>
-            <div className="metric-lbl">{m.label}</div>
-          </div>
-        ))}
-      </div>
-
-      <section>
-        <div className="container grid-2">
-          <div>
-            <div className="section-label">Challenge</div>
-            <p style={{ fontSize: '0.94rem', color: 'var(--ink-muted)', marginBottom: 24 }}>{project.challenge}</p>
-            <div className="section-label">Solution</div>
-            <p style={{ fontSize: '0.94rem', color: 'var(--ink-muted)' }}>{project.solution}</p>
-          </div>
-          <div>
-            <div className="section-label">Impact</div>
-            <p style={{ fontSize: '0.94rem', color: 'var(--ink-muted)', marginBottom: 24 }}>{project.impact}</p>
-            <div className="section-label">Stack</div>
-            <div>{project.stack.map((s) => <span key={s} className="tag">{s}</span>)}</div>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div className="container">
-          <div className="section-label">Live Sandbox / POC</div>
-          <h2 className="section-title">Hosted Demo Embed</h2>
-          <PocEmbed poc={project.poc} />
-        </div>
-      </section>
-    </main>
-  );
-}
-
-export default function App() {
-  return (
-    <BrowserRouter>
-      <Navbar />
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+        <Route path="/practice" element={<PracticePage />} />
+        <Route path="/admin" element={<AdminPage />} />
       </Routes>
-      <footer>
-        <div className="container">© {new Date().getFullYear()} {PROFILE.brand.name} · {PROFILE.brand.personName}</div>
-      </footer>
+
+      {/* Argo CD Sync Toast */}
+      <div className={`sync-toast ${showToast ? "show" : ""}`} role="status" aria-live="polite">
+        argocd: prod synced — 0 drift detected ✓
+      </div>
     </BrowserRouter>
   );
 }
+
+export default App;

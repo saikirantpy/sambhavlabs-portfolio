@@ -1,0 +1,13 @@
+name = "sambhavlabs-portfolio"
+main = "worker/index.ts"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sambhavlabs-db"
+database_id = "1582e0e7-4e6d-408b-bb94-d745a4dee7d3"
