@@ -314,21 +314,235 @@ const HomePage: React.FC = () => (
         </article>
       </section>
 
-      {/* 6. Networking & Observability Dividers */}
-      <div style={{ margin: "48px 0", padding: "12px 0", borderTop: "1px dashed rgba(23,28,30,0.15)", borderBottom: "1px dashed rgba(23,28,30,0.15)", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
-        <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(82,96,101,0.85)" }}>
-          Networking &amp; Observability
-        </span>
-        <div className="font-mono-tech" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px", fontSize: "10px" }}>
-          <span className="tool-item hover-nginx">Nginx</span>
-          <span className="tool-item hover-caddy">Caddy</span>
-          <span className="tool-item hover-traefik">Traefik</span>
-          <span className="tool-item hover-istio">Istio / Linkerd</span>
-          <span className="tool-item hover-prom">Prometheus</span>
-          <span className="tool-item hover-grafana">Grafana</span>
-          <span className="tool-item hover-otel">OTel</span>
-          <span className="tool-item hover-loki">Loki</span>
-          <span className="tool-item hover-pd" style={{ color: "#06ac38" }}>● 0 alerts</span>
+{/* 6. Two-Rail Networking & Observability Dividers */}
+      <div style={{ margin: "48px 0", display: "grid", gap: "20px" }}>
+        {/* Rail 1: NETWORKING & MESH */}
+        <div
+          style={{
+            position: "relative",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            padding: "8px 0",
+          }}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 24"
+            preserveAspectRatio="none"
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: "50%",
+              transform: "translateY(-50%)",
+              width: "100%",
+              height: "24px",
+              zIndex: 0,
+              pointerEvents: "none",
+            }}
+          >
+            {/* Strand A */}
+            <path
+              className="dna-strand-a"
+              d="M0 12 Q 75 2, 150 12 T 300 12 T 450 12 T 600 12 T 750 12 T 900 12 T 1050 12 T 1200 12"
+              fill="none"
+              stroke="rgba(15,118,110,0.28)"
+              strokeWidth="1.2"
+            />
+            {/* Strand B (opposite phase for DNA twist) */}
+            <path
+              className="dna-strand-b"
+              d="M0 12 Q 75 22, 150 12 T 300 12 T 450 12 T 600 12 T 750 12 T 900 12 T 1050 12 T 1200 12"
+              fill="none"
+              stroke="rgba(23,28,30,0.22)"
+              strokeWidth="1.2"
+            />
+          </svg>
+          <span
+            className="font-mono-tech"
+            style={{
+              position: "relative",
+              zIndex: 1,
+              background: "#f7f9f9",
+              paddingRight: "12px",
+              fontSize: "10px",
+              textTransform: "uppercase",
+              letterSpacing: "0.08em",
+              color: "rgba(82,96,101,0.9)",
+            }}
+          >
+            Networking &amp; Mesh
+          </span>
+          <div
+            className="font-mono-tech"
+            style={{
+              position: "relative",
+              zIndex: 1,
+              background: "#f7f9f9",
+              paddingLeft: "12px",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "18px",
+              fontSize: "11px",
+            }}
+          >
+            <span className="tool-item hover-nginx" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+              <svg width="16" height="12" viewBox="0 0 20 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                <path d="M1 7h6M7 7l6-4M7 7l6 4M13 3h4M13 11h4" />
+              </svg>
+              Nginx
+            </span>
+            <span className="tool-item hover-caddy" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+              <svg width="12" height="14" viewBox="0 0 14 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <rect x="2.5" y="7" width="9" height="7" rx="1.5" />
+                <path d="M4.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+                <circle className="caddy-blink" cx="7" cy="10.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
+              Caddy
+            </span>
+            <span className="tool-item hover-traefik" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M8 2v12M2 8h12" />
+                <circle cx="8" cy="8" r="2.2" fill="#f7f9f9" />
+              </svg>
+              Traefik
+            </span>
+            <span className="tool-item hover-istio" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+              <svg width="26" height="12" viewBox="0 0 32 14" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <circle cx="4" cy="7" r="2.5" />
+                <line x1="7" y1="7" x2="25" y2="7" strokeDasharray="3 3" />
+                <circle className="data-hop" cx="8" cy="7" r="1.5" fill="currentColor" stroke="none" />
+                <circle cx="28" cy="7" r="2.5" />
+              </svg>
+              Istio / Linkerd
+            </span>
+          </div>
+        </div>
+
+        {/* Rail 2: OBSERVABILITY & SCRIPTING */}
+        <div
+          style={{
+            position: "relative",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            padding: "8px 0",
+          }}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 24"
+            preserveAspectRatio="none"
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: "50%",
+              transform: "translateY(-50%)",
+              width: "100%",
+              height: "24px",
+              zIndex: 0,
+              pointerEvents: "none",
+            }}
+          >
+            {/* Strand A */}
+            <path
+              className="dna-strand-a"
+              d="M0 12 Q 75 2, 150 12 T 300 12 T 450 12 T 600 12 T 750 12 T 900 12 T 1050 12 T 1200 12"
+              fill="none"
+              stroke="rgba(15,118,110,0.28)"
+              strokeWidth="1.2"
+            />
+            {/* Strand B (opposite phase for DNA twist) */}
+            <path
+              className="dna-strand-b"
+              d="M0 12 Q 75 22, 150 12 T 300 12 T 450 12 T 600 12 T 750 12 T 900 12 T 1050 12 T 1200 12"
+              fill="none"
+              stroke="rgba(23,28,30,0.22)"
+              strokeWidth="1.2"
+            />
+          </svg>
+          <span
+            className="font-mono-tech"
+            style={{
+              position: "relative",
+              zIndex: 1,
+              background: "#f7f9f9",
+              paddingRight: "12px",
+              fontSize: "10px",
+              textTransform: "uppercase",
+              letterSpacing: "0.08em",
+              color: "rgba(82,96,101,0.9)",
+            }}
+          >
+            Observability &amp; Scripting
+          </span>
+          <div
+            className="font-mono-tech"
+            style={{
+              position: "relative",
+              zIndex: 1,
+              background: "#f7f9f9",
+              paddingLeft: "12px",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "18px",
+              fontSize: "11px",
+            }}
+          >
+            <span className="tool-item hover-prom" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+              <svg width="28" height="14" viewBox="0 0 36 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path className="prom-ecg" d="M1 9 H9 L12 3 L16 14 L20 6 L23 9 H35" />
+              </svg>
+              Prom
+            </span>
+            <span className="tool-item hover-grafana" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+              <span style={{ display: "inline-flex", alignItems: "flex-end", gap: "2px", height: "14px" }}>
+                <span className="g-bar-1" style={{ width: "2.5px", height: "5px", background: "currentColor", borderRadius: "1px" }} />
+                <span className="g-bar-2" style={{ width: "2.5px", height: "11px", background: "currentColor", borderRadius: "1px" }} />
+                <span className="g-bar-3" style={{ width: "2.5px", height: "7px", background: "currentColor", borderRadius: "1px" }} />
+                <span className="g-bar-4" style={{ width: "2.5px", height: "4px", background: "currentColor", borderRadius: "1px" }} />
+              </span>
+              Grafana
+            </span>
+            <span className="tool-item hover-otel" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+              <svg width="16" height="12" viewBox="0 0 20 14" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <rect x="1" y="2" width="14" height="4" rx="1" />
+                <rect x="5" y="8" width="14" height="4" rx="1" />
+              </svg>
+              OTel
+            </span>
+            <span className="tool-item hover-loki" style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+              <span className="log-tick" style={{ display: "inline-block", fontSize: "9px" }}>▬</span>
+              Loki
+            </span>
+            <span className="tool-item hover-pd" style={{ color: "#06ac38", display: "inline-flex", alignItems: "center", gap: "5px" }}>
+              <span className="caddy-blink" style={{ display: "inline-block" }}>●</span>
+              0 alerts
+            </span>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "2px",
+                padding: "2px 6px",
+                borderRadius: "4px",
+                border: "1px solid rgba(23,28,30,0.2)",
+                background: "#ffffff",
+                color: "#171c1e",
+                fontSize: "10px",
+              }}
+            >
+              $_<span className="term-cursor" style={{ display: "inline-block", width: "5px", height: "10px", background: "#171c1e" }} />
+            </span>
+          </div>
         </div>
       </div>
 
@@ -483,6 +697,7 @@ export function App() {
   };
 
   return (
+    <div className="blueprint-bg">
     <BrowserRouter>
       {/* Sticky Top Navbar */}
       <header
@@ -581,6 +796,7 @@ export function App() {
         argocd: prod synced — 0 drift detected ✓
       </div>
     </BrowserRouter>
+    </div>
   );
 }
 

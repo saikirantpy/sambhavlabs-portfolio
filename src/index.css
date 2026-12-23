@@ -335,7 +335,23 @@ body.motion-paused *::after {
   transform: translateY(0);
   opacity: 1;
 }
-
+/* DNA Double-Helix Dashed Rails */
+@keyframes dnaFlowA {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -32; }
+}
+@keyframes dnaFlowB {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 32; }
+}
+.dna-strand-a {
+  stroke-dasharray: 5 5;
+  animation: dnaFlowA 3.2s linear infinite;
+}
+.dna-strand-b {
+  stroke-dasharray: 5 5;
+  animation: dnaFlowB 3.2s linear infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.001ms !important;
