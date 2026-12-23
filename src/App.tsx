@@ -353,10 +353,10 @@ const HomePage: React.FC = () => (
           <a href="mailto:hello@sambhavlabs.cloud" className="btn-secondary">
             Email
           </a>
-          <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="btn-secondary">
+          <a href="https://www.linkedin.com/in/thummanapally-saikiran/" target="_blank" rel="noreferrer" className="btn-secondary">
             LinkedIn
           </a>
-          <a href="https://github.com" target="_blank" rel="noreferrer" className="btn-secondary">
+          <a href="https://github.com/saikirantpy" target="_blank" rel="noreferrer" className="btn-secondary">
             GitHub
           </a>
         </div>
