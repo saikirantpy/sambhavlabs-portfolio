@@ -20,12 +20,13 @@ export default {
     const url = new URL(request.url);
     const { pathname, searchParams } = url;
 
+    // Handle browser preflight requests
     if (request.method === "OPTIONS") {
       return json({ ok: true });
     }
 
     try {
-      // 1. GET /api/questions
+      // 1. GET /api/questions — Public filtered list
       if (pathname === "/api/questions" && request.method === "GET") {
         const type = searchParams.get("type");
         const category = searchParams.get("category");
@@ -52,7 +53,7 @@ export default {
         return json({ questions: results ?? [] });
       }
 
-      // 2. GET /api/mock-interviews
+      // 2. GET /api/mock-interviews — Public mock interview rounds
       if (pathname === "/api/mock-interviews" && request.method === "GET") {
         const { results } = await env.DB.prepare(
           "SELECT * FROM mock_interviews WHERE is_published = 1 ORDER BY id DESC"
@@ -60,41 +61,14 @@ export default {
         return json({ interviews: results ?? [] });
       }
 
-      // 3. POST /api/contact — Save contact form message to D1
-      if (pathname === "/api/contact" && request.method === "POST") {
-        const body = (await request.json()) as {
-          name?: string;
-          email?: string;
-          inquiry_type?: string;
-          message?: string;
-        };
-
-        const name = (body.name ?? "").trim();
-        const email = (body.email ?? "").trim();
-        const inquiryType = (body.inquiry_type ?? "General").trim();
-        const message = (body.message ?? "").trim();
-
-        if (!name || !email || !message) {
-          return json({ error: "Please fill in name, email, and message." }, 400);
-        }
-
-        await env.DB.prepare(
-          `INSERT INTO contact_messages (name, email, inquiry_type, message)
-           VALUES (?, ?, ?, ?)`
-        )
-          .bind(name, email, inquiryType, message)
-          .run();
-
-        return json({ ok: true, message: "Message saved" }, 201);
-      }
-
-      // 4. Admin Auth Check for all /api/admin/* routes
+      // 3. Admin Auth Check for all /api/admin/* routes
       if (pathname.startsWith("/api/admin/")) {
         const providedKey = request.headers.get("X-Admin-Key");
         if (!env.ADMIN_API_KEY || providedKey !== env.ADMIN_API_KEY) {
           return json({ error: "Unauthorized: invalid X-Admin-Key" }, 401);
         }
 
+        // POST /api/admin/questions — Create a new question
         if (pathname === "/api/admin/questions" && request.method === "POST") {
           const body = (await request.json()) as {
             type: string;
@@ -139,6 +113,7 @@ export default {
           return json({ id: result.meta.last_row_id }, 201);
         }
 
+        // DELETE /api/admin/questions/:id — Delete a question
         const deleteMatch = pathname.match(/^\/api\/admin\/questions\/(\d+)$/);
         if (deleteMatch && request.method === "DELETE") {
           const id = Number(deleteMatch[1]);
@@ -147,7 +122,7 @@ export default {
         }
       }
 
-      // 5. Everything else -> serve React frontend
+      // 4. Everything else -> serve your React frontend static files
       return env.ASSETS.fetch(request);
     } catch (err) {
       return json({ error: (err as Error).message || "Internal server error" }, 500);
