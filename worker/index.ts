@@ -61,6 +61,31 @@ export default {
         return json({ interviews: results ?? [] });
       }
 
+      // 2b. POST /api/contact — Save portfolio inquiry to D1
+      if (pathname === "/api/contact" && request.method === "POST") {
+        const body = (await request.json()) as {
+          name?: string;
+          email?: string;
+          message?: string;
+        };
+
+        const name = body.name?.trim() ?? "";
+        const email = body.email?.trim() ?? "";
+        const message = body.message?.trim() ?? "";
+
+        if (!name || !email || !message) {
+          return json({ error: "Name, email, and message are required." }, 400);
+        }
+
+        const result = await env.DB.prepare(
+          "INSERT INTO inquiries (name, email, message) VALUES (?, ?, ?)"
+        )
+          .bind(name, email, message)
+          .run();
+
+        return json({ ok: true, id: result.meta.last_row_id }, 201);
+      }
+
       // 3. Admin Auth Check for all /api/admin/* routes
       if (pathname.startsWith("/api/admin/")) {
         const providedKey = request.headers.get("X-Admin-Key");
