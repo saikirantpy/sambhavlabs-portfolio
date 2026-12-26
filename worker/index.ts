@@ -2,6 +2,7 @@ export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
   ADMIN_API_KEY: string;
+  RESEND_API_KEY?: string;
 }
 
 const json = (data: unknown, status = 200) =>
@@ -83,6 +84,28 @@ export default {
           .bind(name, email, message)
           .run();
 
+        // Optional: forward a notification email via Resend
+        if (env.RESEND_API_KEY) {
+          try {
+            await fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${env.RESEND_API_KEY}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                from: "Portfolio Contact <hello@sambhavlabs.cloud>",
+                to: ["hello@sambhavlabs.cloud"],
+                reply_to: email,
+                subject: `New inquiry from ${name} — sambhavlabs.cloud`,
+                text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+              }),
+            });
+          } catch {
+            // Inquiry is already saved in D1; don't fail the user's request if email fails
+          }
+        }
+
         return json({ ok: true, id: result.meta.last_row_id }, 201);
       }
 
@@ -91,6 +114,14 @@ export default {
         const providedKey = request.headers.get("X-Admin-Key");
         if (!env.ADMIN_API_KEY || providedKey !== env.ADMIN_API_KEY) {
           return json({ error: "Unauthorized: invalid X-Admin-Key" }, 401);
+        }
+
+        // GET /api/admin/inquiries — List contact form submissions
+        if (pathname === "/api/admin/inquiries" && request.method === "GET") {
+          const { results } = await env.DB.prepare(
+            "SELECT * FROM inquiries ORDER BY id DESC"
+          ).all();
+          return json({ inquiries: results ?? [] });
         }
 
         // POST /api/admin/questions — Create a new question
