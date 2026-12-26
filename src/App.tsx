@@ -8,6 +8,46 @@ import { AdminQuestionForm } from "./components/AdminQuestionForm";
 
 const HomePage: React.FC = () => {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [showPhone, setShowPhone] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [inquiryName, setInquiryName] = useState("");
+  const [inquiryEmail, setInquiryEmail] = useState("");
+  const [inquiryMessage, setInquiryMessage] = useState("");
+  const [inquiryStatus, setInquiryStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  const handleInquirySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inquiryName.trim() || !inquiryEmail.trim() || !inquiryMessage.trim()) return;
+    setInquiryStatus("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: inquiryName.trim(),
+          email: inquiryEmail.trim(),
+          message: inquiryMessage.trim(),
+        }),
+      });
+      if (!res.ok) throw new Error("Request failed");
+      setInquiryStatus("sent");
+      setInquiryName("");
+      setInquiryEmail("");
+      setInquiryMessage("");
+    } catch {
+      setInquiryStatus("error");
+    }
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.contact.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      setCopiedEmail(false);
+    }
+  };
   return (
   <>
     {/* 1. Top Sky Parallax Layer: AWS, Azure, GCP */}
@@ -878,20 +918,142 @@ const HomePage: React.FC = () => {
           </p>
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-          <a href="/Saikiran_Thummanapally.pdf" target="_blank" rel="noreferrer" className="btn-primary">
-            Resume PDF
-          </a>
-          <a href="mailto:hello@sambhavlabs.cloud" className="btn-secondary">
-            Email
-          </a>
-          <a href="https://www.linkedin.com/in/thummanapally-saikiran/" target="_blank" rel="noreferrer" className="btn-secondary">
-            LinkedIn
-          </a>
-          <a href="https://github.com/saikirantpy" target="_blank" rel="noreferrer" className="btn-secondary">
-            GitHub
-          </a>
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px", alignItems: "flex-start" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+            <button type="button" onClick={handleCopyEmail} className="btn-primary">
+              {copiedEmail ? "Email Copied ✓" : "Copy Email"}
+            </button>
+            <a href="/Saikiran_Thummanapally.pdf" target="_blank" rel="noreferrer" className="btn-secondary">
+              Resume PDF
+            </a>
+            <a href="https://www.linkedin.com/in/thummanapally-saikiran/" target="_blank" rel="noreferrer" className="btn-secondary">
+              LinkedIn
+            </a>
+            <a href="https://github.com/saikirantpy" target="_blank" rel="noreferrer" className="btn-secondary">
+              GitHub
+            </a>
+          </div>
+
+          {!showPhone ? (
+            <button
+              type="button"
+              onClick={() => setShowPhone(true)}
+              className="btn-secondary"
+              style={{ fontSize: "12px" }}
+            >
+              Show Phone / Call / WhatsApp
+            </button>
+          ) : (
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: "10px",
+                padding: "8px 12px",
+                borderRadius: "10px",
+                background: "#f8fafc",
+                border: "1px solid rgba(23,28,30,0.12)",
+              }}
+            >
+              <span className="font-mono-tech" style={{ fontSize: "13px", color: "#0f766e", fontWeight: 600 }}>
+                {PROFILE.contact.phone}
+              </span>
+              <a href="tel:+919177306404" className="btn-secondary" style={{ padding: "5px 10px", fontSize: "11px" }}>
+                Call
+              </a>
+              <a
+                href="https://wa.me/919177306404"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-primary"
+                style={{ padding: "5px 10px", fontSize: "11px" }}
+              >
+                WhatsApp ↗
+              </a>
+            </div>
+          )}
         </div>
+
+        <form
+          onSubmit={handleInquirySubmit}
+          style={{
+            width: "100%",
+            marginTop: "12px",
+            paddingTop: "20px",
+            borderTop: "1px solid rgba(23,28,30,0.1)",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+            gap: "12px",
+          }}
+        >
+          <input
+            type="text"
+            required
+            placeholder="Your name"
+            value={inquiryName}
+            onChange={(e) => setInquiryName(e.target.value)}
+            style={{
+              padding: "10px 12px",
+              borderRadius: "8px",
+              border: "1px solid rgba(23,28,30,0.15)",
+              background: "#f8fafc",
+              fontSize: "13px",
+              color: "#171c1e",
+            }}
+          />
+          <input
+            type="email"
+            required
+            placeholder="Work email"
+            value={inquiryEmail}
+            onChange={(e) => setInquiryEmail(e.target.value)}
+            style={{
+              padding: "10px 12px",
+              borderRadius: "8px",
+              border: "1px solid rgba(23,28,30,0.15)",
+              background: "#f8fafc",
+              fontSize: "13px",
+              color: "#171c1e",
+            }}
+          />
+          <input
+            type="text"
+            required
+            placeholder="Role or freelance project details..."
+            value={inquiryMessage}
+            onChange={(e) => setInquiryMessage(e.target.value)}
+            style={{
+              gridColumn: "1 / -1",
+              padding: "10px 12px",
+              borderRadius: "8px",
+              border: "1px solid rgba(23,28,30,0.15)",
+              background: "#f8fafc",
+              fontSize: "13px",
+              color: "#171c1e",
+            }}
+          />
+          <div style={{ gridColumn: "1 / -1", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px" }}>
+            <button
+              type="submit"
+              disabled={inquiryStatus === "sending"}
+              className="btn-primary"
+              style={{ fontSize: "13px" }}
+            >
+              {inquiryStatus === "sending" ? "Sending..." : "Send Inquiry →"}
+            </button>
+            {inquiryStatus === "sent" && (
+              <span className="font-mono-tech" style={{ fontSize: "12px", color: "#0f766e", fontWeight: 600 }}>
+                Message saved ✓ I&apos;ll reply shortly.
+              </span>
+            )}
+            {inquiryStatus === "error" && (
+              <span className="font-mono-tech" style={{ fontSize: "12px", color: "#b91c1c" }}>
+                Could not send right now — please use Copy Email or WhatsApp.
+              </span>
+            )}
+          </div>
+        </form>
       </footer>
 
       {activeProject && (
