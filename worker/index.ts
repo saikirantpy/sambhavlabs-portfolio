@@ -5,6 +5,8 @@ export interface Env {
   RESEND_API_KEY?: string;
 }
 
+const VALID_DIFFICULTIES = new Set(["beginner", "intermediate", "senior"]);
+
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -15,6 +17,19 @@ const json = (data: unknown, status = 200) =>
       "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
     },
   });
+
+function parseQuestionIds(raw: unknown): number[] {
+  if (typeof raw !== "string") return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((id) => Number(id))
+      .filter((id) => Number.isInteger(id) && id > 0);
+  } catch {
+    return [];
+  }
+}
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -62,7 +77,152 @@ export default {
         return json({ interviews: results ?? [] });
       }
 
-      // 2b. POST /api/contact — Save portfolio inquiry to D1
+      // 2a. GET /api/mock-interviews/:id — Load track + ordered questions
+      const interviewDetailMatch = pathname.match(/^\/api\/mock-interviews\/(\d+)$/);
+      if (interviewDetailMatch && request.method === "GET") {
+        const interviewId = Number(interviewDetailMatch[1]);
+        const mode = searchParams.get("mode") === "learning" ? "learning" : "interview";
+
+        const interview = await env.DB.prepare(
+          "SELECT * FROM mock_interviews WHERE id = ? AND is_published = 1"
+        )
+          .bind(interviewId)
+          .first<Record<string, unknown>>();
+
+        if (!interview) {
+          return json({ error: "Mock interview not found." }, 404);
+        }
+
+        const questionIds = parseQuestionIds(interview.question_ids_json);
+        let orderedQuestions: Record<string, unknown>[] = [];
+
+        if (questionIds.length > 0) {
+          const placeholders = questionIds.map(() => "?").join(", ");
+          const columns =
+            mode === "learning"
+              ? "id, type, category, difficulty, title, prompt, options_json, correct_answer, starter_code, solution_code, explanation, tags"
+              : "id, type, category, difficulty, title, prompt, options_json, starter_code, tags";
+
+          const { results } = await env.DB.prepare(
+            `SELECT ${columns} FROM questions WHERE id IN (${placeholders}) AND is_published = 1`
+          )
+            .bind(...questionIds)
+            .all<Record<string, unknown>>();
+
+          const byId = new Map<number, Record<string, unknown>>();
+          for (const row of results ?? []) {
+            byId.set(Number(row.id), row);
+          }
+
+          // Preserve exact order from question_ids_json
+          orderedQuestions = questionIds
+            .map((id) => byId.get(id))
+            .filter((row): row is Record<string, unknown> => Boolean(row));
+        }
+
+        return json({
+          interview,
+          mode,
+          questions: orderedQuestions,
+        });
+      }
+
+      // 2b. POST /api/mock-interviews/check — Reveal answer/explanation after submit
+      if (pathname === "/api/mock-interviews/check" && request.method === "POST") {
+        const body = (await request.json()) as {
+          question_id?: number;
+          selected_answer?: string;
+        };
+
+        const questionId = Number(body.question_id);
+        if (!Number.isInteger(questionId) || questionId <= 0) {
+          return json({ error: "Valid question_id is required." }, 400);
+        }
+
+        const question = await env.DB.prepare(
+          "SELECT id, type, correct_answer, solution_code, explanation FROM questions WHERE id = ? AND is_published = 1"
+        )
+          .bind(questionId)
+          .first<{
+            id: number;
+            type: string;
+            correct_answer: string | null;
+            solution_code: string | null;
+            explanation: string | null;
+          }>();
+
+        if (!question) {
+          return json({ error: "Question not found." }, 404);
+        }
+
+        const isMcq = question.type === "mcq";
+        const isCorrect =
+          isMcq && typeof body.selected_answer === "string"
+            ? body.selected_answer.trim() === (question.correct_answer ?? "").trim()
+            : null;
+
+        return json({
+          question_id: question.id,
+          is_correct: isCorrect,
+          correct_answer: question.correct_answer,
+          solution_code: question.solution_code,
+          explanation: question.explanation,
+        });
+      }
+
+      // 2c. POST /api/mock-interviews/attempts — Save completed round (1 D1 write)
+      if (pathname === "/api/mock-interviews/attempts" && request.method === "POST") {
+        const body = (await request.json()) as {
+          interview_id?: number;
+          mode?: string;
+          score_percent?: number;
+          elapsed_seconds?: number;
+          answers_json?: unknown;
+        };
+
+        const interviewId = Number(body.interview_id);
+        const mode = body.mode === "learning" ? "learning" : "interview";
+        const scorePercent = Math.min(100, Math.max(0, Math.round(Number(body.score_percent ?? 0))));
+        const elapsedSeconds = Math.max(0, Math.round(Number(body.elapsed_seconds ?? 0)));
+
+        if (!Number.isInteger(interviewId) || interviewId <= 0) {
+          return json({ error: "Valid interview_id is required." }, 400);
+        }
+
+        const serializedAnswers = JSON.stringify(body.answers_json ?? {});
+        if (serializedAnswers.length > 20000) {
+          return json({ error: "Answers payload too large." }, 413);
+        }
+
+        const result = await env.DB.prepare(
+          `INSERT INTO user_attempts
+            (interview_id, mode, score_percent, elapsed_seconds, answers_json)
+           VALUES (?, ?, ?, ?, ?)`
+        )
+          .bind(interviewId, mode, scorePercent, elapsedSeconds, serializedAnswers)
+          .run();
+
+        return json({ ok: true, id: result.meta.last_row_id }, 201);
+      }
+
+      // 2c. GET / POST /api/visits — Visitor counter in D1
+      if (pathname === "/api/visits") {
+        if (request.method === "POST") {
+          const row = await env.DB.prepare(
+            `UPDATE site_stats SET value = value + 1 WHERE key = 'visitors' RETURNING value`
+          ).first<{ value: number }>();
+
+          return Response.json({ count: row?.value ?? 1 });
+        }
+
+        const row = await env.DB.prepare(
+          `SELECT value FROM site_stats WHERE key = 'visitors'`
+        ).first<{ value: number }>();
+
+        return Response.json({ count: row?.value ?? 0 });
+      }
+
+      // 2d. POST /api/contact — Save portfolio inquiry to D1
       if (pathname === "/api/contact" && request.method === "POST") {
         const body = (await request.json()) as {
           name?: string;
@@ -142,6 +302,14 @@ export default {
             is_published?: number;
           };
 
+          const difficulty = (body.difficulty ?? "").toLowerCase();
+          if (!VALID_DIFFICULTIES.has(difficulty)) {
+            return json(
+              { error: "difficulty must be beginner, intermediate, or senior." },
+              400
+            );
+          }
+
           const optionsJson = body.options ? JSON.stringify(body.options) : null;
 
           const result = await env.DB.prepare(
@@ -152,7 +320,7 @@ export default {
             .bind(
               body.type,
               body.category,
-              body.difficulty,
+              difficulty,
               body.title,
               body.prompt,
               optionsJson,

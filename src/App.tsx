@@ -4,7 +4,59 @@ import React, { useEffect, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { QuizArena } from "./components/QuizArena";
 import { MockInterviewRunner } from "./components/MockInterviewRunner";
+import { CalBookingModal } from "./components/CalBookingModal";
 import { AdminQuestionForm } from "./components/AdminQuestionForm";
+
+const VisitorCounter: React.FC = () => {
+  const [visits, setVisits] = useState<number | null>(null);
+
+  useEffect(() => {
+    const isOwner = localStorage.getItem("sb_ignore_visits") === "1";
+    const sessionKey = "sb_counted_session";
+    const alreadyCounted = sessionStorage.getItem(sessionKey) === "1";
+    const shouldIncrement = !isOwner && !alreadyCounted;
+
+    fetch("/api/visits", { method: shouldIncrement ? "POST" : "GET" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (typeof data.count === "number") {
+          setVisits(data.count);
+          if (shouldIncrement) sessionStorage.setItem(sessionKey, "1");
+        }
+      })
+      .catch(() => setVisits(null));
+  }, []);
+
+  if (visits === null) return null;
+
+  return (
+    <span
+      className="font-mono-tech"
+      title="Total unique browser sessions"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "6px",
+        fontSize: "11px",
+        padding: "5px 10px",
+        borderRadius: "999px",
+        border: "1px solid rgba(23,28,30,0.12)",
+        background: "#ffffff",
+        color: "#526065",
+      }}
+    >
+      <span
+        style={{
+          width: "6px",
+          height: "6px",
+          borderRadius: "999px",
+          background: "#0f766e",
+        }}
+      />
+      {visits.toLocaleString()} visits
+    </span>
+  );
+};
 
 const HomePage: React.FC = () => {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
@@ -40,13 +92,22 @@ const HomePage: React.FC = () => {
   };
 
   const handleCopyEmail = async () => {
+    const email = PROFILE.contact.email;
     try {
-      await navigator.clipboard.writeText(PROFILE.contact.email);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2000);
+      await navigator.clipboard.writeText(email);
     } catch {
-      setCopiedEmail(false);
+      const textarea = document.createElement("textarea");
+      textarea.value = email;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
     }
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2000);
   };
   return (
   <>
@@ -90,7 +151,7 @@ const HomePage: React.FC = () => {
 
     <main className="page-shell">
       {/* 2. Hero Card */}
-      <section className="card-surface" style={{ position: "relative", overflow: "visible" }}>
+      <section className="card-surface hero-glow" style={{ position: "relative", overflow: "visible" }}>
         {/* Rotating Kubernetes Helm */}
         <div
           className="tool-item hover-k8s tool-tip-wrap"
@@ -122,21 +183,8 @@ const HomePage: React.FC = () => {
         </div>
 
         <div style={{ padding: "40px 36px 52px" }}>
-          <div
-            className="font-mono-tech"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              fontSize: "11px",
-              color: "#0f766e",
-              textTransform: "uppercase",
-              letterSpacing: "0.08em",
-              fontWeight: 600,
-              marginBottom: "16px",
-            }}
-          >
-            <span style={{ width: "6px", height: "6px", borderRadius: "999px", background: "#0f766e" }} />
+          <div className="font-mono-tech domain-badge">
+            <span style={{ width: "7px", height: "7px", borderRadius: "999px", background: "#0f766e", boxShadow: "0 0 0 3px rgba(15,118,110,0.18)" }} />
             sambhavlabs.cloud
           </div>
 
@@ -208,63 +256,30 @@ const HomePage: React.FC = () => {
               gap: "12px",
             }}
           >
-            <a
-              href="#experience"
-              style={{
-                padding: "12px 14px",
-                borderRadius: "12px",
-                border: "1px solid rgba(23,28,30,0.12)",
-                background: "#ffffff",
-                display: "flex",
-                flexDirection: "column",
-                gap: "3px",
-              }}
-            >
+            <a href="#experience" className="hero-tile">
               <span className="font-mono-tech" style={{ fontSize: "11px", color: "#0f766e", fontWeight: 600 }}>
                 01 · Hiring a DevOps Lead?
               </span>
               <span style={{ fontSize: "12px", color: "#526065" }}>
-                View experience &amp; Resume PDF →
+                View capabilities &amp; Resume PDF <span className="tile-arrow">→</span>
               </span>
             </a>
 
-            <a
-              href="#contact"
-              style={{
-                padding: "12px 14px",
-                borderRadius: "12px",
-                border: "1px solid rgba(23,28,30,0.12)",
-                background: "#ffffff",
-                display: "flex",
-                flexDirection: "column",
-                gap: "3px",
-              }}
-            >
+            <a href="#contact" className="hero-tile">
               <span className="font-mono-tech" style={{ fontSize: "11px", color: "#0f766e", fontWeight: 600 }}>
                 02 · Need Freelance Help?
               </span>
               <span style={{ fontSize: "12px", color: "#526065" }}>
-                Cloud migrations &amp; K8s consulting →
+                Cloud migrations &amp; K8s consulting <span className="tile-arrow">→</span>
               </span>
             </a>
 
-            <Link
-              to="/practice"
-              style={{
-                padding: "12px 14px",
-                borderRadius: "12px",
-                border: "1px solid rgba(23,28,30,0.12)",
-                background: "#ffffff",
-                display: "flex",
-                flexDirection: "column",
-                gap: "3px",
-              }}
-            >
+            <Link to="/practice" className="hero-tile">
               <span className="font-mono-tech" style={{ fontSize: "11px", color: "#0f766e", fontWeight: 600 }}>
                 03 · Learning DevOps?
               </span>
               <span style={{ fontSize: "12px", color: "#526065" }}>
-                Open Practice Lab &amp; quizzes →
+                Open Practice Lab &amp; quizzes <span className="tile-arrow">→</span>
               </span>
             </Link>
           </div>
@@ -302,7 +317,8 @@ const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
-{/* 2. Compact Impact Strip */}
+
+      {/* 2. Compact Impact Strip */}
       <section
         className="card-surface"
         style={{
@@ -338,6 +354,7 @@ const HomePage: React.FC = () => {
           </div>
         ))}
       </section>
+
       {/* 3. Section Divider 1: CI/CD & GitOps */}
       <div style={{ margin: "44px 0", display: "flex", alignItems: "center", gap: "12px" }}>
         <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(82,96,101,0.85)", flexShrink: 0 }}>
@@ -413,7 +430,7 @@ const HomePage: React.FC = () => {
 
       {/* 5. Case Studies Grid */}
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "20px" }}>
-        <article onClick={() => setActiveProject(PROFILE.projects[1])} className="card-surface" style={{ padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "18px", cursor: "pointer" }}>
+        <article onClick={() => setActiveProject(PROFILE.projects[1])} className="card-surface case-card" style={{ padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "18px", cursor: "pointer" }}>
           <div>
             <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.06em", color: "#0f766e", fontWeight: 600 }}>
               Multi-Cloud · Migration
@@ -441,7 +458,7 @@ const HomePage: React.FC = () => {
           </div>
         </article>
 
-        <article className="card-surface" style={{ padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "18px" }}>
+        <article className="card-surface case-card" style={{ padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "18px" }}>
           <div>
             <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.06em", color: "#0f766e", fontWeight: 600 }}>
               FinOps · Infrastructure
@@ -466,30 +483,33 @@ const HomePage: React.FC = () => {
           </div>
         </article>
 
-        <article className="card-surface" style={{ padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "18px" }}>
+        <article className="card-surface case-card case-card-featured" style={{ padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "18px" }}>
           <div>
             <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.06em", color: "#0f766e", fontWeight: 600 }}>
-              Kubernetes · Release Eng
+              Cloudflare · Live Product
             </span>
             <h3 className="font-display" style={{ margin: "8px 0 0 0", fontSize: "18px", fontWeight: 700, color: "#171c1e" }}>
-              Flux Ops Telecom Automation
+              SamBhavLabs Practice Hub
             </h3>
             <p style={{ marginTop: "10px", fontSize: "14px", color: "#526065" }}>
-              Automated telecom release validation, policy-as-code guardrails, and GitOps reconciliation across multi-environment clusters.
+              Interactive DevOps troubleshooting arena (44 real-world scenarios, timed mock interviews, voice-to-text, and Cal.com booking) built on React, Cloudflare Workers &amp; D1.
             </p>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", borderTop: "1px solid rgba(23,28,30,0.1)", paddingTop: "14px" }}>
-            <span className="tool-item hover-kyverno font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
-              Kyverno / OPA
+            <Link to="/practice" className="tool-item font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(15,118,110,0.35)", background: "#f0fdfa", color: "#0f766e", fontWeight: 600 }}>
+              Open /practice →
+            </Link>
+            <span className="tool-item font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
+              Workers + D1
             </span>
-            <span className="tool-item hover-wiz font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
-              Wiz / Prisma
+            <span className="tool-item font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
+              44 Questions
             </span>
           </div>
         </article>
       </section>
 
-{/* 6. Two-Rail Networking & Observability Dividers */}
+      {/* 6. Two-Rail Networking & Observability Dividers */}
       <div style={{ margin: "48px 0", display: "grid", gap: "20px" }}>
         {/* Rail 1: NETWORKING & MESH */}
         <div
@@ -519,14 +539,12 @@ const HomePage: React.FC = () => {
               pointerEvents: "none",
             }}
           >
-            {/* Strand A */}
             <path
               d="M0 12 L 1200 12"
               fill="none"
               stroke="rgba(15,118,110,0.22)"
               strokeWidth="1"
             />
-            {/* Strand B (opposite phase for DNA twist) */}
             <path
               d="M0 12 L 1200 12"
               fill="none"
@@ -624,14 +642,12 @@ const HomePage: React.FC = () => {
               pointerEvents: "none",
             }}
           >
-            {/* Strand A */}
             <path
               d="M0 12 L 1200 12"
               fill="none"
               stroke="rgba(15,118,110,0.22)"
               strokeWidth="1"
             />
-            {/* Strand B (opposite phase for DNA twist) */}
             <path
               d="M0 12 L 1200 12"
               fill="none"
@@ -717,7 +733,7 @@ const HomePage: React.FC = () => {
         </div>
       </div>
 
-      {/* 6. Experience & Capabilities (2-Column Grid) */}
+      {/* 7. What I Build & Fix + Core Stack (2-Column Grid) */}
       <section
         id="experience"
         style={{
@@ -729,77 +745,111 @@ const HomePage: React.FC = () => {
           scrollMarginTop: "88px",
         }}
       >
-        {/* Left: Experience Timeline */}
-        <div className="card-surface" style={{ padding: "24px" }}>
+        {/* Left: What I Build & Fix */}
+        <div className="card-surface" style={{ padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "18px" }}>
+          <div>
+            <div
+              className="font-mono-tech"
+              style={{
+                fontSize: "10px",
+                color: "#0f766e",
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+                fontWeight: 600,
+              }}
+            >
+              Execution Focus
+            </div>
+            <h2
+              className="font-display"
+              style={{ fontSize: "22px", margin: "4px 0 18px", color: "#171c1e" }}
+            >
+              What I Build &amp; Fix
+            </h2>
+
+            <div style={{ display: "grid", gap: "14px" }}>
+              {[
+                {
+                  tag: "01 · Migrations",
+                  title: "Cloud Migrations & Cutovers",
+                  desc: "Refactoring AWS EC2 / DynamoDB stacks to Azure Container Apps, Cosmos DB, or lean Docker Compose setups with zero hardcoded keys.",
+                },
+                {
+                  tag: "02 · Delivery",
+                  title: "Production Kubernetes & CI/CD",
+                  desc: "Operated 26+ production microservices on Amazon EKS with Helm, Argo CD GitOps, Jenkins, GitHub Actions, and Terraform.",
+                },
+                {
+                  tag: "03 · Reliability & FinOps",
+                  title: "Incident Triage & Cost Cleanup",
+                  desc: "Fast root-cause isolation for CrashLoopBackOff, Degraded revisions, probe mismatches, and trimming wasted cloud spend.",
+                },
+              ].map((item) => (
+                <div
+                  key={item.tag}
+                  style={{
+                    borderLeft: "2px solid #0f766e",
+                    paddingLeft: "14px",
+                  }}
+                >
+                  <div
+                    className="font-mono-tech"
+                    style={{ fontSize: "10px", color: "#0f766e", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em" }}
+                  >
+                    {item.tag}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "15px",
+                      fontWeight: 700,
+                      color: "#171c1e",
+                      marginTop: "2px",
+                    }}
+                  >
+                    {item.title}
+                  </div>
+                  <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#526065", lineHeight: 1.5 }}>
+                    {item.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div
-            className="font-mono-tech"
             style={{
-              fontSize: "10px",
-              color: "#0f766e",
-              textTransform: "uppercase",
-              letterSpacing: "0.08em",
-              fontWeight: 600,
+              paddingTop: "14px",
+              borderTop: "1px solid rgba(23,28,30,0.1)",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "10px",
             }}
           >
-            Career Track
-          </div>
-          <h2
-            className="font-display"
-            style={{ fontSize: "22px", margin: "4px 0 18px", color: "#171c1e" }}
-          >
-            Experience
-          </h2>
-
-          <div style={{ display: "grid", gap: "18px" }}>
-            {PROFILE.experience.map((exp) => (
-              <div
-                key={exp.company}
-                style={{
-                  borderLeft: "2px solid #0f766e",
-                  paddingLeft: "14px",
-                }}
+            <span className="font-mono-tech" style={{ fontSize: "11px", color: "#526065" }}>
+              26+ EKS Microservices · 5G Edge CNF Ops
+            </span>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <a
+                href="/Saikiran_Thummanapally.pdf"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-secondary"
+                style={{ padding: "6px 12px", fontSize: "11px" }}
               >
-                <div
-                  className="font-mono-tech"
-                  style={{ fontSize: "11px", color: "#0f766e", fontWeight: 600 }}
-                >
-                  {exp.period}
-                </div>
-                <div
-                  style={{
-                    fontSize: "15px",
-                    fontWeight: 700,
-                    color: "#171c1e",
-                    marginTop: "2px",
-                  }}
-                >
-                  {exp.role}
-                </div>
-                <div
-                  style={{
-                    fontSize: "12px",
-                    color: "#526065",
-                    marginBottom: "6px",
-                  }}
-                >
-                  {exp.company} · {exp.location}
-                </div>
-                <ul
-                  style={{
-                    margin: 0,
-                    paddingLeft: "16px",
-                    color: "#334155",
-                    fontSize: "12.5px",
-                    display: "grid",
-                    gap: "4px",
-                  }}
-                >
-                  {exp.highlights.slice(0, 3).map((h) => (
-                    <li key={h}>{h}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+                Resume PDF
+              </a>
+              <a
+                href="https://www.linkedin.com/in/thummanapally-saikiran/"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-secondary"
+                style={{ padding: "6px 12px", fontSize: "11px" }}
+              >
+                LinkedIn ↗
+              </a>
+            </div>
           </div>
         </div>
 
@@ -904,7 +954,37 @@ const HomePage: React.FC = () => {
         <div style={{ flex: 1, height: "1px", background: "rgba(23,28,30,0.12)" }} />
       </div>
 
-      {/* 7. Contact / Footer */}
+      {/* Compact Architecture Strip */}
+      <div className="card-surface arch-strip">
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px" }}>
+          <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em", color: "#0f766e", fontWeight: 700, marginRight: "6px" }}>
+            How this site runs
+          </span>
+          {["React", "Cloudflare Workers", "D1 SQLite", "Cal.com", "Resend"].map((tech, i, arr) => (
+            <React.Fragment key={tech}>
+              <span className="font-mono-tech arch-pill">{tech}</span>
+              {i < arr.length - 1 && (
+                <span className="font-mono-tech" style={{ fontSize: "11px", color: "#94a3b8" }}>→</span>
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+        <span
+          className="font-mono-tech"
+          style={{
+            fontSize: "11px",
+            color: "#526065",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "10px",
+          }}
+        >
+          Edge-hosted · low-cost · zero servers to patch
+          <VisitorCounter/>
+        </span>
+      </div>
+
+      {/* 8. Contact / Footer */}
       <footer id="contact" className="card-surface" style={{ padding: "32px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "20px", scrollMarginTop: "88px" }}>
         <div>
           <span className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em", color: "#0f766e", fontWeight: 600 }}>
@@ -920,9 +1000,14 @@ const HomePage: React.FC = () => {
 
         <div style={{ display: "flex", flexDirection: "column", gap: "10px", alignItems: "flex-start" }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            <button type="button" onClick={handleCopyEmail} className="btn-primary">
-              {copiedEmail ? "Email Copied ✓" : "Copy Email"}
-            </button>
+            <CalBookingModal
+              calLink="thummanapally-saikiran-87mnjy/discovery-call1"
+              buttonLabel="Book 15-Min Call →"
+              buttonClassName="btn-primary"
+            />
+            <a href={`mailto:${PROFILE.contact.email}`} className="btn-secondary">
+              Email Me ↗
+            </a>
             <a href="/Saikiran_Thummanapally.pdf" target="_blank" rel="noreferrer" className="btn-secondary">
               Resume PDF
             </a>
@@ -1061,11 +1146,11 @@ const HomePage: React.FC = () => {
           role="dialog"
           aria-modal="true"
           onClick={() => setActiveProject(null)}
-          style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(23, 28, 30, 0.45)", backdropFilter: "blur(3px)", display: "flex", justifyContent: "flex-end" }}
+          style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(23, 28, 30, 0.45)", backdropFilter: "blur(3px)", display: "flex", justifyContent: "flex-end" }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ width: "100%", maxWidth: "600px", height: "100%", overflowY: "auto", background: "#ffffff", borderLeft: "1px solid rgba(23,28,30,0.12)", padding: "28px 24px 48px", color: "#171c1e", boxShadow: "-12px 0 32px rgba(23,28,30,0.12)" }}
+            style={{ width: "100%", maxWidth: "600px", height: "100%", overflowY: "auto", background: "#ffffff", borderLeft: "1px solid rgba(23,28,30,0.12)", padding: "84px 24px 48px", color: "#171c1e", boxShadow: "-12px 0 32px rgba(23,28,30,0.12)" }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "18px" }}>
               <div>
@@ -1099,7 +1184,34 @@ const HomePage: React.FC = () => {
             </div>
 
             <div style={{ borderTop: "1px solid rgba(23,28,30,0.1)", paddingTop: "20px" }}>
-              <PocEmbed poc={activeProject.poc} />
+              <div
+                style={{
+                  padding: "16px",
+                  borderRadius: "12px",
+                  background: "#f0fdfa",
+                  border: "1px solid rgba(15,118,110,0.22)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "12px",
+                }}
+              >
+                <div className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em", color: "#0f766e", fontWeight: 700 }}>
+                  Interactive Walkthrough
+                </div>
+                <p style={{ margin: 0, fontSize: "13px", color: "#334155", lineHeight: 1.5 }}>
+                  Google Sites prevents inline embedding on external domains. Open the full animated AWS-to-Azure migration architecture walkthrough directly in a new tab:
+                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                  <a
+                    href={activeProject.poc.url || "https://sites.google.com/view/awstoazuremulti-cloudmigration/full-page-embed"}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-primary"
+                  >
+                    Open Architecture Walkthrough ↗
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1139,6 +1251,53 @@ const PracticePage: React.FC = () => {
           >
             Mock Interviews
           </button>
+        </div>
+      </div>
+
+      {/* Compact above-the-fold booking banner */}
+      <div
+        className="card-surface"
+        style={{
+          padding: "14px 20px",
+          marginBottom: "20px",
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "12px",
+          alignItems: "center",
+          justifyContent: "space-between",
+          borderLeft: "4px solid #0f766e",
+          background: "linear-gradient(90deg, #f0fdfa 0%, #ffffff 60%)",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+          <span
+            className="font-mono-tech"
+            style={{
+              fontSize: "10px",
+              fontWeight: 700,
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              color: "#0f766e",
+            }}
+          >
+            Free 1:1 Sessions · Google Meet
+          </span>
+          <span style={{ fontSize: "14px", fontWeight: 600, color: "#171c1e" }}>
+            Need a live mock walkthrough or help with a cloud setup?
+          </span>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+          <CalBookingModal
+            calLink="thummanapally-saikiran-87mnjy/mock-walkthrough1"
+            buttonLabel="Book 30-Min Mock →"
+            buttonClassName="btn-primary"
+          />
+          <CalBookingModal
+            calLink="thummanapally-saikiran-87mnjy/discovery-call1"
+            buttonLabel="15-Min Cloud Call"
+            buttonClassName="btn-secondary"
+          />
         </div>
       </div>
 

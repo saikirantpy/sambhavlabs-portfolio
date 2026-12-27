@@ -34,7 +34,7 @@ export const PROFILE = {
       "Senior DevOps Engineer (Deputy Manager) at Jio Platforms with nearly 7 years across AWS, Amazon EKS, Terraform, Argo CD, Ansible automation, and local-first Python AI tooling."
   },
   contact: {
-    email: "saikiranthummanapally@gmail.com",
+    email: "hello@sambhavlabs.cloud",
     phone: "+91 91773 06404",
     linkedin: "https://www.linkedin.com/in/thummanapally-saikiran/",
     github: "https://github.com/saikirantpy",
@@ -170,12 +170,12 @@ export const PROFILE = {
       impact:
         "Verified live HTTPS endpoints end-to-end and documented the complete runbook with clean resource teardown steps.",
       coverGradient: "linear-gradient(135deg, #093E45 0%, #0F5C66 55%, #C46F4B 100%)",
-      poc: {
-        url: null,
+poc: {
+        url: "https://sites.google.com/view/awstoazuremulti-cloudmigration/full-page-embed",
         title: "AWS-to-Azure Architecture Walkthrough",
         height: 520,
         placeholderNote:
-          "Paste your hosted walkthrough URL (e.g. https://migration.sambhavlabs.cloud) into src/content/profile.ts → projects[1].poc.url to embed it live here."
+          "Interactive walkthrough of the 7-container AWS EC2 & DynamoDB → Azure Container Apps & Cosmos DB migration."
       }
     },
     {
