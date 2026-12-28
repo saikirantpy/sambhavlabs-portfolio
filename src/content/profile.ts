@@ -35,7 +35,7 @@ export const PROFILE = {
   },
   contact: {
     email: "hello@sambhavlabs.cloud",
-    phone: "+91 91773 06404",
+    phone: "+91 XXXXXXXXXX",
     linkedin: "https://www.linkedin.com/in/thummanapally-saikiran/",
     github: "https://github.com/saikirantpy",
     calendar: "https://cal.com/saikirantpy",
