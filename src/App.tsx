@@ -11,6 +11,7 @@ const VisitorCounter: React.FC = () => {
   const [visits, setVisits] = useState<number | null>(null);
 
   useEffect(() => {
+    if (location.search.includes("me=1")) localStorage.setItem("sb_ignore_visits", "1");
     const isOwner = localStorage.getItem("sb_ignore_visits") === "1";
     const sessionKey = "sb_counted_session";
     const alreadyCounted = sessionStorage.getItem(sessionKey) === "1";
@@ -1440,7 +1441,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setIsPaused((p) => !p)}
-              className="font-mono-tech"
+              className="font-mono-tech hidden sm:inline-flex"
               style={{
                 fontSize: "11px",
                 padding: "6px 12px",
@@ -1452,12 +1453,13 @@ export function App() {
               }}
             >
               {isPaused ? "Resume" : "Pause All"}
+              
             </button>
 
             <button
               type="button"
               onClick={handleArgoClick}
-              className="font-mono-tech"
+              className="font-mono-tech hidden sm:inline-flex"
               style={{
                 fontSize: "11px",
                 padding: "6px 12px",

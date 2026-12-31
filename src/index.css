@@ -464,3 +464,6 @@ body.motion-paused *::after {
   border: 1px solid rgba(23, 28, 30, 0.12);
   color: #171c1e;
 }
+html, body {
+  overflow-x: hidden;
+}
