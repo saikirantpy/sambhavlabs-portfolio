@@ -1437,7 +1437,7 @@ export function App() {
 
           <HeaderNav />
 
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
             <button
               type="button"
               onClick={() => setIsPaused((p) => !p)}
