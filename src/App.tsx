@@ -63,6 +63,17 @@ const HomePage: React.FC = () => {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [showPhone, setShowPhone] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [questionCount, setQuestionCount] = useState<number>(43);
+
+useEffect(() => {
+  fetch("/api/questions")
+    .then((res) => res.json())
+    .then((data) => {
+      const count = Array.isArray(data) ? data.length : data.questions?.length ?? data.count;
+      if (typeof count === "number" && count > 0) setQuestionCount(count);
+    })
+    .catch(() => {});
+}, []);
   const [inquiryName, setInquiryName] = useState("");
   const [inquiryEmail, setInquiryEmail] = useState("");
   const [inquiryMessage, setInquiryMessage] = useState("");
@@ -493,7 +504,7 @@ const HomePage: React.FC = () => {
               SamBhavLabs Practice Hub
             </h3>
             <p style={{ marginTop: "10px", fontSize: "14px", color: "#526065" }}>
-              Interactive DevOps troubleshooting arena (44 real-world scenarios, timed mock interviews, voice-to-text, and Cal.com booking) built on React, Cloudflare Workers &amp; D1.
+              Interactive DevOps troubleshooting arena ({questionCount} real-world scenarios, timed mock interviews, voice-to-text, and Cal.com booking) built on React, Cloudflare Workers &amp; D1.
             </p>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", borderTop: "1px solid rgba(23,28,30,0.1)", paddingTop: "14px" }}>
@@ -504,7 +515,7 @@ const HomePage: React.FC = () => {
               Workers + D1
             </span>
             <span className="tool-item font-mono-tech" style={{ fontSize: "10px", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(23,28,30,0.12)", background: "#f7f9f9" }}>
-              44 Questions
+              {questionCount} Questions
             </span>
           </div>
         </article>
