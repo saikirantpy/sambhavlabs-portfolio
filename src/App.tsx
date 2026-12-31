@@ -1337,8 +1337,9 @@ const HeaderNav: React.FC = () => {
       className="font-mono-tech"
       style={{
         display: "flex",
+        flexWrap: "wrap",
         alignItems: "center",
-        gap: "18px",
+        gap: "14px",
         fontSize: "12px",
         color: "#526065",
       }}
@@ -1404,12 +1405,13 @@ export function App() {
           style={{
             maxWidth: "1024px",
             margin: "0 auto",
-            padding: "0 20px",
-            height: "64px",
+            padding: "10px 16px",
+            minHeight: "64px",
             display: "flex",
+            flexWrap: "wrap",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "12px",
+            gap: "10px",
           }}
         >
           <Link to="/" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -1441,7 +1443,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setIsPaused((p) => !p)}
-              className="font-mono-tech hidden sm:inline-flex"
+              className="font-mono-tech"
               style={{
                 fontSize: "11px",
                 padding: "6px 12px",
@@ -1459,7 +1461,7 @@ export function App() {
             <button
               type="button"
               onClick={handleArgoClick}
-              className="font-mono-tech hidden sm:inline-flex"
+              className="font-mono-tech"
               style={{
                 fontSize: "11px",
                 padding: "6px 12px",
