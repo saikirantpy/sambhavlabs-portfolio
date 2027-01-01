@@ -13,6 +13,14 @@ const inputStyle: React.CSSProperties = {
   outline: "none",
 };
 
+interface Inquiry {
+  id: number;
+  name: string;
+  email: string;
+  message: string;
+  created_at?: string;
+}
+
 export const AdminQuestionForm: React.FC = () => {
   const [adminKey, setAdminKey] = useState("");
   const [type, setType] = useState<QuestionType>("mcq");
@@ -29,6 +37,37 @@ export const AdminQuestionForm: React.FC = () => {
   const [status, setStatus] = useState("");
   const [questions, setQuestions] = useState<Question[]>([]);
   const [listLoading, setListLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<"questions" | "inquiries">("questions");
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [inquiriesLoading, setInquiriesLoading] = useState(false);
+  const [inquiriesError, setInquiriesError] = useState("");
+
+  const loadInquiries = async () => {
+    if (!adminKey.trim()) {
+      setInquiriesError("Enter your Admin API Key above first to load inquiries.");
+      return;
+    }
+    setInquiriesLoading(true);
+    setInquiriesError("");
+    try {
+      const res = await fetch("/api/admin/inquiries", {
+        headers: {
+          "x-admin-key": adminKey.trim(),
+          Authorization: `Bearer ${adminKey.trim()}`,
+        },
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      setInquiries(data.inquiries ?? []);
+    } catch (err) {
+      setInquiriesError((err as Error).message);
+    } finally {
+      setInquiriesLoading(false);
+    }
+  };
 
   const loadQuestions = async () => {
     setListLoading(true);
@@ -120,14 +159,7 @@ export const AdminQuestionForm: React.FC = () => {
         (kept only in memory).
       </p>
 
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          marginTop: "24px",
-          display: "grid",
-          gap: "14px",
-        }}
-      >
+      <div style={{ marginTop: "20px", marginBottom: "16px" }}>
         <input
           type="password"
           placeholder="Admin API Key"
@@ -137,6 +169,40 @@ export const AdminQuestionForm: React.FC = () => {
           className="font-mono-tech"
           style={inputStyle}
         />
+      </div>
+
+      {/* Tab Switcher */}
+      <div style={{ display: "flex", gap: "8px", marginBottom: "20px" }}>
+        <button
+          type="button"
+          onClick={() => setActiveTab("questions")}
+          className={activeTab === "questions" ? "btn-primary" : "btn-secondary"}
+          style={{ fontSize: "12px", padding: "8px 14px" }}
+        >
+          Questions ({questions.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("inquiries");
+            if (adminKey.trim()) loadInquiries();
+          }}
+          className={activeTab === "inquiries" ? "btn-primary" : "btn-secondary"}
+          style={{ fontSize: "12px", padding: "8px 14px" }}
+        >
+          Inquiries {inquiries.length > 0 ? `(${inquiries.length})` : ""}
+        </button>
+      </div>
+
+      {activeTab === "questions" && (
+        <>
+          <form
+            onSubmit={handleSubmit}
+            style={{
+              display: "grid",
+              gap: "14px",
+            }}
+          >
 
         <div
           style={{
@@ -401,6 +467,93 @@ export const AdminQuestionForm: React.FC = () => {
           </div>
         )}
       </div>
+        </>
+      )}
+
+      {activeTab === "inquiries" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span className="font-mono-tech" style={{ fontSize: "12px", color: "#526065" }}>
+              Contact form submissions (newest first)
+            </span>
+            <button
+              type="button"
+              onClick={loadInquiries}
+              className="btn-secondary"
+              style={{ fontSize: "12px", padding: "6px 12px" }}
+            >
+              Refresh
+            </button>
+          </div>
+
+          {inquiriesLoading && (
+            <p className="font-mono-tech" style={{ fontSize: "12px", color: "#526065" }}>
+              Loading inquiries...
+            </p>
+          )}
+          {inquiriesError && (
+            <p className="font-mono-tech" style={{ fontSize: "12px", color: "#b91c1c" }}>
+              {inquiriesError}
+            </p>
+          )}
+          {!inquiriesLoading && !inquiriesError && inquiries.length === 0 && (
+            <div className="card-surface" style={{ padding: "24px", textAlign: "center" }}>
+              <p className="font-mono-tech" style={{ fontSize: "12px", color: "#526065", margin: 0 }}>
+                No inquiries found yet.
+              </p>
+            </div>
+          )}
+
+          {inquiries.map((inq) => (
+            <div
+              key={inq.id}
+              className="card-surface"
+              style={{
+                padding: "16px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "8px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: "8px",
+                }}
+              >
+                <div>
+                  <strong style={{ fontSize: "14px", color: "#171c1e" }}>{inq.name}</strong>{" "}
+                  <a
+                    href={`mailto:${inq.email}`}
+                    className="font-mono-tech"
+                    style={{ fontSize: "12px", color: "#0f766e" }}
+                  >
+                    {inq.email}
+                  </a>
+                </div>
+                <span className="font-mono-tech" style={{ fontSize: "11px", color: "#526065" }}>
+                  #{inq.id}
+                  {inq.created_at ? ` · ${inq.created_at}` : ""}
+                </span>
+              </div>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "13px",
+                  lineHeight: 1.5,
+                  color: "#171c1e",
+                  whiteSpace: "pre-wrap",
+                }}
+              >
+                {inq.message}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 };
