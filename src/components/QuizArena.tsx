@@ -39,6 +39,7 @@ export const QuizArena: React.FC = () => {
     () => initialParams.get("difficulty") || "all"
   );
   const [copiedId, setCopiedId] = useState<string | number | null>(null);
+  const [copiedScore, setCopiedScore] = useState(false);
 
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<
@@ -94,7 +95,18 @@ export const QuizArena: React.FC = () => {
     const goTo = (nextIndex: number) => {
         setIndex(nextIndex);
     };
-    const handleCopyLink = () => {
+    const handleCopyScore = () => {
+    const topicLabel = category === "all" ? "Cloud & DevOps" : category;
+    const url = new URL(window.location.origin + "/practice");
+    if (category !== "all") url.searchParams.set("category", category);
+
+    const text = `I just scored ${score}/${questions.length} on the ${topicLabel} troubleshooting arena at SamBhavLabs!\n\nTry the scenarios here: ${url.toString()}`;
+    navigator.clipboard.writeText(text);
+    setCopiedScore(true);
+    setTimeout(() => setCopiedScore(false), 2000);
+  };
+
+  const handleCopyLink = () => {
         if (!current) return;
         const url = new URL(window.location.href);
         url.searchParams.set("q", String(current.id));
@@ -325,6 +337,22 @@ export const QuizArena: React.FC = () => {
                 }}
               >
                 {copiedId === current.id ? "Copied!" : "Copy Link"}
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyScore}
+                className="font-mono-tech"
+                style={{
+                  fontSize: "10px",
+                  padding: "4px 8px",
+                  borderRadius: "6px",
+                  border: "1px solid rgba(15,118,110,0.3)",
+                  background: copiedScore ? "#0f766e" : "rgba(15,118,110,0.08)",
+                  color: copiedScore ? "#f7f9f9" : "#0f766e",
+                  cursor: "pointer",
+                }}
+              >
+                {copiedScore ? "Score Copied!" : "Share Score"}
               </button>
             </div>
           </div>
