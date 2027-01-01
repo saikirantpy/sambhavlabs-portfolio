@@ -1013,7 +1013,7 @@ useEffect(() => {
         <div style={{ display: "flex", flexDirection: "column", gap: "10px", alignItems: "flex-start" }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
             <CalBookingModal
-              calLink="thummanapally-saikiran-87mnjy/discovery-call1"
+              calLink="thummanapally-saikiran-87mnjy/discovery-call"
               buttonLabel="Book 15-Min Call →"
               buttonClassName="btn-primary"
             />
@@ -1301,12 +1301,12 @@ const PracticePage: React.FC = () => {
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
           <CalBookingModal
-            calLink="thummanapally-saikiran-87mnjy/mock-walkthrough1"
+            calLink="thummanapally-saikiran-87mnjy/devops-mock-interview-walkthrough"
             buttonLabel="Book 30-Min Mock →"
             buttonClassName="btn-primary"
           />
           <CalBookingModal
-            calLink="thummanapally-saikiran-87mnjy/discovery-call1"
+            calLink="thummanapally-saikiran-87mnjy/discovery-call"
             buttonLabel="15-Min Cloud Call"
             buttonClassName="btn-secondary"
           />
