@@ -26,9 +26,19 @@ export const QuizArena: React.FC = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [category, setCategory] = useState("all");
-  const [type, setType] = useState("all");
-  const [difficulty, setDifficulty] = useState("all");
+  const initialParams =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search)
+      : new URLSearchParams();
+
+  const [category, setCategory] = useState(
+    () => initialParams.get("category") || "all"
+  );
+  const [type, setType] = useState(() => initialParams.get("type") || "all");
+  const [difficulty, setDifficulty] = useState(
+    () => initialParams.get("difficulty") || "all"
+  );
+  const [copiedId, setCopiedId] = useState<string | number | null>(null);
 
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<
@@ -65,7 +75,11 @@ export const QuizArena: React.FC = () => {
       .listQuestions({ category, type, difficulty })
       .then((list) => {
         setQuestions(list);
-        setIndex(0);
+        const qParam = new URLSearchParams(window.location.search).get("q");
+        const foundIdx = qParam
+          ? list.findIndex((item) => String(item.id) === qParam)
+          : -1;
+        setIndex(foundIdx >= 0 ? foundIdx : 0);
         setAnswers({});
       })
       .catch((err: Error) => setError(err.message))
@@ -80,7 +94,21 @@ export const QuizArena: React.FC = () => {
     const goTo = (nextIndex: number) => {
         setIndex(nextIndex);
     };
+    const handleCopyLink = () => {
+        if (!current) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set("q", String(current.id));
+        if (category !== "all") url.searchParams.set("category", category);
+        else url.searchParams.delete("category");
+        if (type !== "all") url.searchParams.set("type", type);
+        else url.searchParams.delete("type");
+        if (difficulty !== "all") url.searchParams.set("difficulty", difficulty);
+        else url.searchParams.delete("difficulty");
 
+        navigator.clipboard.writeText(url.toString());
+        setCopiedId(current.id);
+        setTimeout(() => setCopiedId(null), 2000);
+    };
     const handleCheckMcq = () => {
         if (!selectedOption || !current || revealed) return;
         updateCurrentAnswer({ revealed: true });
@@ -278,9 +306,27 @@ export const QuizArena: React.FC = () => {
               )}
             </div>
 
-            <span className="font-mono-tech" style={{ fontSize: "12px", color: "#526065" }}>
-              Q {index + 1} / {questions.length} · Score: {score}
-            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <span className="font-mono-tech" style={{ fontSize: "12px", color: "#526065" }}>
+                Q {index + 1} / {questions.length} · Score: {score}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="font-mono-tech"
+                style={{
+                  fontSize: "10px",
+                  padding: "4px 8px",
+                  borderRadius: "6px",
+                  border: "1px solid rgba(23,28,30,0.15)",
+                  background: copiedId === current.id ? "#0f766e" : "#ffffff",
+                  color: copiedId === current.id ? "#f7f9f9" : "#526065",
+                  cursor: "pointer",
+                }}
+              >
+                {copiedId === current.id ? "Copied!" : "Copy Link"}
+              </button>
+            </div>
           </div>
 
           {/* Prompt */}
