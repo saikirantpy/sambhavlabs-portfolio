@@ -100,11 +100,14 @@ export const QuizArena: React.FC = () => {
     const url = new URL(window.location.origin + "/practice");
     if (category !== "all") url.searchParams.set("category", category);
 
-    const attempted = Object.values(answers).filter((a) => a.revealed).length;
+    const mcqIds = new Set(
+      questions.filter((q) => q.type === "mcq").map((q) => q.id)
+    );
+    const attemptedMcq = Object.entries(answers).filter(
+      ([id, a]) => a.revealed && mcqIds.has(Number(id))
+    ).length;
     const scoreText =
-      attempted > 0
-        ? `${score}/${attempted}`
-        : `${score}/${questions.length}`;
+      attemptedMcq > 0 ? `${score}/${attemptedMcq}` : `${score}/${mcqIds.size}`;
 
     const text = `I just scored ${scoreText} on the ${topicLabel} troubleshooting arena at SamBhavLabs!\n\nTry the scenarios here: ${url.toString()}`;
     navigator.clipboard.writeText(text);
@@ -300,6 +303,20 @@ export const QuizArena: React.FC = () => {
               >
                 {current.type}
               </span>
+              {current.type !== "mcq" && (
+                <span
+                  className="font-mono-tech"
+                  style={{
+                    fontSize: "10px",
+                    color: "#526065",
+                    padding: "2px 6px",
+                    borderRadius: "4px",
+                    background: "rgba(23,28,30,0.05)",
+                  }}
+                >
+                  Self-review
+                </span>
+              )}
               <span
                 style={{
                   padding: "3px 8px",
