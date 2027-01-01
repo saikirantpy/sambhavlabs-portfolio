@@ -361,6 +361,7 @@ export const QuizArena: React.FC = () => {
               >
                 {copiedId === current.id ? "Copied!" : "Copy Link"}
               </button>
+              {questions.some((q) => q.type === "mcq") && (
               <button
                 type="button"
                 onClick={handleCopyScore}
@@ -377,6 +378,7 @@ export const QuizArena: React.FC = () => {
               >
                 {copiedScore ? "Score Copied!" : "Share Score"}
               </button>
+              )}
             </div>
           </div>
 
