@@ -31,9 +31,31 @@ export const QuizArena: React.FC = () => {
   const [difficulty, setDifficulty] = useState("all");
 
   const [index, setIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [userInput, setUserInput] = useState("");
-  const [revealed, setRevealed] = useState(false);
+  const [answers, setAnswers] = useState<
+    Record<string | number, { selectedOption: string | null; userInput: string; revealed: boolean }>
+  >({});
+
+  const currentQuestion = questions[index];
+  const currentKey = currentQuestion?.id ?? index;
+  const currentAnswer = answers[currentKey];
+
+  const selectedOption = currentAnswer?.selectedOption ?? null;
+  const userInput = currentAnswer?.userInput ?? "";
+  const revealed = currentAnswer?.revealed ?? false;
+
+  const updateCurrentAnswer = (
+    patch: Partial<{ selectedOption: string | null; userInput: string; revealed: boolean }>
+  ) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [currentKey]: {
+        selectedOption: prev[currentKey]?.selectedOption ?? null,
+        userInput: prev[currentKey]?.userInput ?? "",
+        revealed: prev[currentKey]?.revealed ?? false,
+        ...patch,
+      },
+    }));
+  };
   const [score, setScore] = useState(0);
 
   useEffect(() => {
@@ -44,9 +66,7 @@ export const QuizArena: React.FC = () => {
       .then((list) => {
         setQuestions(list);
         setIndex(0);
-        setSelectedOption(null);
-        setUserInput(list[0]?.starter_code ?? "");
-        setRevealed(false);
+        setAnswers({});
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
@@ -57,20 +77,17 @@ export const QuizArena: React.FC = () => {
     ? JSON.parse(current.options_json)
     : [];
 
-  const goTo = (nextIndex: number) => {
-    setIndex(nextIndex);
-    setSelectedOption(null);
-    setUserInput(questions[nextIndex]?.starter_code ?? "");
-    setRevealed(false);
-  };
+    const goTo = (nextIndex: number) => {
+        setIndex(nextIndex);
+    };
 
-  const handleCheckMcq = () => {
-    if (!selectedOption || !current) return;
-    setRevealed(true);
-    if (selectedOption === current.correct_answer) {
-      setScore((s) => s + 1);
-    }
-  };
+    const handleCheckMcq = () => {
+        if (!selectedOption || !current || revealed) return;
+        updateCurrentAnswer({ revealed: true });
+        if (selectedOption === current.correct_answer) {
+        setScore((s) => s + 1);
+        }
+    };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
@@ -316,7 +333,7 @@ export const QuizArena: React.FC = () => {
                     key={opt}
                     type="button"
                     disabled={revealed}
-                    onClick={() => setSelectedOption(opt)}
+                    onClick={() => !revealed && updateCurrentAnswer({ selectedOption: opt })}
                     style={{
                       textAlign: "left",
                       padding: "12px 16px",
@@ -342,7 +359,7 @@ export const QuizArena: React.FC = () => {
             <textarea
               rows={current.type === "script" ? 8 : 4}
               value={userInput}
-              onChange={(e) => setUserInput(e.target.value)}
+              onChange={(e) => updateCurrentAnswer({ userInput: e.target.value })}
               placeholder={
                 current.type === "script"
                   ? "Write your Bash / Python / Dockerfile / Terraform solution..."
@@ -386,7 +403,7 @@ export const QuizArena: React.FC = () => {
               ) : (
                 <button
                   type="button"
-                  onClick={() => setRevealed((r) => !r)}
+                  onClick={() => updateCurrentAnswer({ revealed: !revealed })}
                   className="btn-primary"
                 >
                   {revealed ? "Hide Solution" : "Reveal Explanation & Solution"}
