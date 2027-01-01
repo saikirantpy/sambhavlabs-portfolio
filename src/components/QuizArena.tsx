@@ -100,7 +100,13 @@ export const QuizArena: React.FC = () => {
     const url = new URL(window.location.origin + "/practice");
     if (category !== "all") url.searchParams.set("category", category);
 
-    const text = `I just scored ${score}/${questions.length} on the ${topicLabel} troubleshooting arena at SamBhavLabs!\n\nTry the scenarios here: ${url.toString()}`;
+    const attempted = Object.values(answers).filter((a) => a.revealed).length;
+    const scoreText =
+      attempted > 0
+        ? `${score}/${attempted}`
+        : `${score}/${questions.length}`;
+
+    const text = `I just scored ${scoreText} on the ${topicLabel} troubleshooting arena at SamBhavLabs!\n\nTry the scenarios here: ${url.toString()}`;
     navigator.clipboard.writeText(text);
     setCopiedScore(true);
     setTimeout(() => setCopiedScore(false), 2000);
