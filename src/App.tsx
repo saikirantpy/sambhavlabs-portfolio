@@ -1,3 +1,4 @@
+import { MigrationCaseStudy } from "./components/MigrationCaseStudy";
 import { PROFILE, Project } from "./content/profile";
 import { PocEmbed } from "./components/PocEmbed";
 import React, { useEffect, useState } from "react";
@@ -1210,19 +1211,12 @@ useEffect(() => {
                 <div className="font-mono-tech" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em", color: "#0f766e", fontWeight: 700 }}>
                   Interactive Walkthrough
                 </div>
-                <p style={{ margin: 0, fontSize: "13px", color: "#334155", lineHeight: 1.5 }}>
-                  Google Sites prevents inline embedding on external domains. Open the full animated AWS-to-Azure migration architecture walkthrough directly in a new tab:
-                </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                  <a
-                    href={activeProject.poc.url || "https://sites.google.com/view/awstoazuremulti-cloudmigration/full-page-embed"}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-primary"
-                  >
-                    Open Architecture Walkthrough ↗
-                  </a>
-                </div>
+                <MigrationCaseStudy
+                  externalUrl={
+                    activeProject.poc.url ||
+                    "https://sites.google.com/view/awstoazuremulti-cloudmigration/full-page-embed"
+                  }
+                />
               </div>
             </div>
           </div>
